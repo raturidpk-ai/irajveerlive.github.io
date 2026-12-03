@@ -1,0 +1,3418 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Irajveer Live — Executive CRM & Booking Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#07090E',
+              900: '#0B0E14',
+              850: '#10151F',
+              800: '#141923',
+              700: '#1C2333',
+              600: '#263045',
+            },
+            gold: {
+              300: '#FDE68A',
+              400: '#FBBF24',
+              500: '#D4AF37',
+              600: '#B48A1E',
+            },
+            crimson: {
+              500: '#E11D48',
+              600: '#BE123C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #0B0E14;
+      color: #F1F5F9;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0E14; }
+    ::-webkit-scrollbar-thumb { background: #263045; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #FDE68A 0%, #D4AF37 50%, #F59E0B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gold-glow {
+      box-shadow: 0 0 24px -6px rgba(212, 175, 55, 0.22);
+    }
+    .kanban-col {
+      min-width: 310px;
+      max-width: 340px;
+      flex-shrink: 0;
+    }
+    .kanban-card {
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .kanban-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(212, 175, 55, 0.45);
+      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.75);
+    }
+    .dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+    .drop-target-active {
+      border-color: #D4AF37 !important;
+      background-color: rgba(212, 175, 55, 0.06) !important;
+    }
+
+    /* Print Quotation Styling */
+    @media print {
+      body * { visibility: hidden !important; }
+      #printQuoteContainer, #printQuoteContainer * {
+        visibility: visible !important;
+      }
+      #printQuoteContainer {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        padding: 28px !important;
+        z-index: 99999 !important;
+        box-shadow: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-gold-500/30 selection:text-gold-300">
+
+  <!-- TOP HEADER BAR (NO ARTIST PHOTOS - CLEAN VECTOR MONOGRAM) -->
+  <header class="sticky top-0 z-40 bg-obsidian-900/95 backdrop-blur-md border-b border-obsidian-600/80">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 via-gold-500 to-amber-700 flex items-center justify-center text-obsidian-950 font-extrabold text-lg tracking-tighter shadow-lg shrink-0">
+          IL
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
+              IRAJVEER <span class="gold-gradient-text">LIVE</span>
+            </h1>
+            <span class="px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider rounded-full bg-gold-500/15 text-gold-400 border border-gold-500/30">
+              CRM v2.6
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate">
+            Sufi • Punjabi • Bollywood • Folk Fusion &nbsp;|&nbsp; <span class="font-mono text-slate-300">+91-9582142307</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="flex items-center bg-obsidian-800 p-1 rounded-xl border border-obsidian-600/80 overflow-x-auto max-w-full">
+        <button onclick="switchTab('pipeline')" id="tab-btn-pipeline" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap bg-gold-500 text-obsidian-950 shadow">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
+          <span>Leads Pipeline</span>
+          <span id="nav-lead-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-obsidian-950/20 font-bold">0</span>
+        </button>
+
+        <button onclick="switchTab('setups')" id="tab-btn-setups" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap text-slate-300 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+          <span>Band Setups & Costing</span>
+        </button>
+
+        <button onclick="switchTab('reports')" id="tab-btn-reports" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap text-slate-300 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+          <span>Reports & Analytics</span>
+        </button>
+
+        <button onclick="switchTab('settings')" id="tab-btn-settings" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap text-slate-300 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Settings & Sync</span>
+        </button>
+      </nav>
+
+      <!-- Live Sync Status & Quick Sync Button -->
+      <div class="flex items-center gap-2.5">
+        <div id="syncStatusPill" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-obsidian-800 border border-obsidian-600 text-xs">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="syncStatusText" class="text-slate-300 font-medium">Synced</span>
+          <span id="syncCountdown" class="font-mono text-[11px] text-gold-400">30s</span>
+        </div>
+        <button onclick="triggerFullGoogleSync(true)" id="headerSyncBtn" class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 hover:border-gold-500/50 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition" title="Sync Primary Leads Sheet & Updates Ledger Now">
+          <svg id="syncSpinnerIcon" class="w-3.5 h-3.5 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Sync</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: LEADS PIPELINE (KANBAN & TABLE)                              -->
+    <!-- =================================================================== -->
+    <section id="view-pipeline" class="space-y-5">
+      <!-- Top KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="bg-obsidian-800 border border-obsidian-600/80 rounded-2xl p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Active Leads</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="kpi-total-leads" class="text-2xl font-extrabold text-white font-mono">0</span>
+            <span id="kpi-live-badge" class="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">0 Live</span>
+          </div>
+        </div>
+
+        <div class="bg-obsidian-800 border border-obsidian-600/80 rounded-2xl p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Quoted Pipeline</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="kpi-quoted-value" class="text-2xl font-extrabold text-gold-400 font-mono">₹0</span>
+            <span class="text-[11px] text-slate-400">Active Quotes</span>
+          </div>
+        </div>
+
+        <div class="bg-obsidian-800 border border-obsidian-600/80 rounded-2xl p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Confirmed Bookings</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="kpi-booked-value" class="text-2xl font-extrabold text-emerald-400 font-mono">₹0</span>
+            <span id="kpi-booked-count" class="text-[11px] font-mono text-emerald-300">0 Shows</span>
+          </div>
+        </div>
+
+        <div class="bg-obsidian-800 border border-obsidian-600/80 rounded-2xl p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">High Priority</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="kpi-high-priority" class="text-2xl font-extrabold text-rose-400 font-mono">0</span>
+            <span class="text-[11px] text-slate-400">Hot Inquiries</span>
+          </div>
+        </div>
+
+        <div class="col-span-2 lg:col-span-1 bg-obsidian-800 border border-obsidian-600/80 rounded-2xl p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Payment Policy</div>
+          <div class="mt-1 text-sm font-bold text-gold-300 leading-snug">
+            50% Advance • <span class="underline decoration-gold-500">50% after soundcheck</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pipeline Controls Toolbar -->
+      <div class="bg-obsidian-800 border border-obsidian-600/80 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- Search & Filters -->
+        <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+          <div class="relative flex-1 min-w-[200px] max-w-xs">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" id="searchInput" oninput="renderLeads()" placeholder="Search name, phone, venue, setup..." class="w-full pl-9 pr-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500" />
+          </div>
+
+          <select id="filterStatus" onchange="renderLeads()" class="px-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs font-medium text-slate-200 focus:outline-none focus:border-gold-500">
+            <option value="ALL">All Statuses</option>
+          </select>
+
+          <select id="filterPriority" onchange="renderLeads()" class="px-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs font-medium text-slate-200 focus:outline-none focus:border-gold-500">
+            <option value="ALL">All Priorities</option>
+          </select>
+
+          <select id="filterSetup" onchange="renderLeads()" class="px-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs font-medium text-slate-200 focus:outline-none focus:border-gold-500 max-w-[210px]">
+            <option value="ALL">All Band Setups</option>
+          </select>
+        </div>
+
+        <!-- Right Controls: Sample Leads Toggle, View Mode, Import CSV, Add Lead -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Sample Leads Toggle (Req 10) -->
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-600 cursor-pointer select-none hover:border-gold-500/40 transition">
+            <input type="checkbox" id="toggleSampleLeads" checked onchange="toggleSampleLeadsHandler()" class="sr-only peer" />
+            <div class="w-8 h-4 bg-obsidian-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 peer-checked:after:bg-obsidian-950 after:rounded-full after:h-3 after:w-3 after:transition-all relative peer-checked:bg-gold-500"></div>
+            <span class="text-xs font-semibold text-slate-300">Sample Leads</span>
+          </label>
+
+          <!-- View Switcher: Kanban vs Table -->
+          <div class="flex items-center bg-obsidian-900 p-1 rounded-xl border border-obsidian-600">
+            <button onclick="setPipelineView('kanban')" id="view-btn-kanban" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-obsidian-700 text-gold-400">Kanban</button>
+            <button onclick="setPipelineView('table')" id="view-btn-table" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Table</button>
+          </div>
+
+          <!-- CSV / Sheet Upload -->
+          <label class="px-3 py-2 rounded-xl bg-obsidian-900 hover:bg-obsidian-700 border border-obsidian-600 text-xs font-semibold text-slate-200 cursor-pointer flex items-center gap-1.5 transition" title="Import Leads CSV (UTF-8 / NFKC Sanitized)">
+            <svg class="w-3.5 h-3.5 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span>Import CSV</span>
+            <input type="file" id="csvFileInput" accept=".csv,.tsv,.txt" onchange="handleCSVUpload(event)" class="hidden" />
+          </label>
+
+          <!-- Add New Lead -->
+          <button onclick="openAddLeadModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-obsidian-950 font-bold text-xs flex items-center gap-1.5 shadow-md transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>New Lead</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KANBAN BOARD VIEW -->
+      <div id="kanbanBoardContainer" class="flex gap-4 overflow-x-auto pb-4 items-start min-h-[540px]">
+        <!-- Dynamically populated columns -->
+      </div>
+
+      <!-- STRUCTURED TABLE VIEW -->
+      <div id="tableBoardContainer" class="hidden bg-obsidian-800 border border-obsidian-600/80 rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-obsidian-900/90 border-b border-obsidian-600 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <th class="py-3.5 px-4">Lead & Contact</th>
+                <th class="py-3.5 px-4">Occasion & Venue</th>
+                <th class="py-3.5 px-4">Band Setup (Clean + Exact Sheet)</th>
+                <th class="py-3.5 px-4">Budget & Quoted</th>
+                <th class="py-3.5 px-4">Status & Priority</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leadsTableBody" class="divide-y divide-obsidian-700/80 text-xs sm:text-sm">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: BAND SETUPS, COMMERCIAL RATE CARD & MUSICIAN COSTING         -->
+    <!-- =================================================================== -->
+    <section id="view-setups" class="hidden space-y-6">
+      <!-- Top Header Banner -->
+      <div class="bg-obsidian-800 border border-obsidian-600/80 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">Performance Lineups, Commercial Pricing & Musician Costing</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Official Irajveer Live ensemble configurations. Client-facing quotes strictly hide internal musician payouts.
+          </p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span id="costingLockBadge" class="px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <span>Editing Protected (PIN: 1234)</span>
+          </span>
+          <button onclick="toggleCostingPanelVisibility()" id="toggleInternalCostingBtn" class="px-3.5 py-2 rounded-xl bg-obsidian-700 hover:bg-obsidian-600 border border-obsidian-500 text-xs font-bold text-gold-300 transition">
+            Unlock Internal Musician Costing
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Core Band Setup Commercial Cards (No internal costs shown on client cards) -->
+      <div id="setupsGridContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- Dynamically rendered setup cards -->
+      </div>
+
+      <!-- Standard Booking Terms Summary (From Official Artist Profile) -->
+      <div class="bg-obsidian-800 border border-obsidian-600/80 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 rounded-xl bg-obsidian-900/80 border border-obsidian-700">
+          <div class="text-xs font-bold uppercase tracking-wider text-gold-400 mb-1.5">1. Confirmation & Payment</div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            <strong>Advance:</strong> 50% advance payment at booking.<br/>
+            <strong>Balance Settlement:</strong> <span class="text-gold-300 font-semibold">50% after soundcheck</span> and prior to show start. GST/TDS extra if applicable.
+          </p>
+        </div>
+        <div class="p-4 rounded-xl bg-obsidian-900/80 border border-obsidian-700">
+          <div class="text-xs font-bold uppercase tracking-wider text-gold-400 mb-1.5">2. Technical Rider & Soundcheck</div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Complete PA system, stage monitors, lighting, and stage setup provided by organizer per technical rider. Minimum <strong>60–90 mins uninterrupted soundcheck</strong> required.
+          </p>
+        </div>
+        <div class="p-4 rounded-xl bg-obsidian-900/80 border border-obsidian-700">
+          <div class="text-xs font-bold uppercase tracking-wider text-gold-400 mb-1.5">3. Outstation Travel & Stay</div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Round-trip travel for band & crew borne by host for outstation shows, along with comfortable accommodation (minimum 3-star or equivalent) and meals.
+          </p>
+        </div>
+      </div>
+
+      <!-- INTERNAL MUSICIAN COSTING & MARGIN CALCULATOR (Req 14 - Password Protected) -->
+      <div id="internalCostingSection" class="hidden bg-obsidian-800 border border-gold-500/40 rounded-2xl p-5 space-y-5 gold-glow">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-obsidian-600 pb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-mono font-bold uppercase">Confidential Admin View</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-white">Internal Musician Payouts & Setup Margin Matrix</h3>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              Modify individual musician fees below or toggle lineup roles per setup. Changes automatically recalculate Out-of-Pocket (OOP) cost and net profit margins.
+            </p>
+          </div>
+          <button onclick="lockInternalCosting()" class="px-3 py-1.5 rounded-xl bg-obsidian-900 border border-obsidian-600 text-xs font-semibold text-slate-300 hover:text-white">
+            Lock Costing View
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Master Musician Rate Card Editor -->
+          <div class="lg:col-span-5 bg-obsidian-900 border border-obsidian-700 rounded-xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-gold-400">Master Musician & Logistics Rates (₹)</h4>
+              <button onclick="addNewMusicianRolePrompt()" class="px-2.5 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-[11px] font-semibold text-gold-300">
+                + Add Role
+              </button>
+            </div>
+            <div id="musicianRatesList" class="space-y-2 max-h-[460px] overflow-y-auto pr-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Setup Costing & Profit Margin Breakdown Table -->
+          <div class="lg:col-span-7 bg-obsidian-900 border border-obsidian-700 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-gold-400 mb-3">Setup Lineup Assignment & Real-Time Margin Analysis</h4>
+              <div id="setupMarginMatrix" class="space-y-4">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: REPORTS & ANALYTICS                                          -->
+    <!-- =================================================================== -->
+    <section id="view-reports" class="hidden space-y-5">
+      <div class="bg-obsidian-800 border border-obsidian-600/80 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">Executive Reports & Pipeline Analytics</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Live metrics computed across active leads (respecting Sample Leads toggle).</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="px-3.5 py-2 rounded-xl bg-obsidian-900 border border-obsidian-600 text-xs">
+            <span class="text-slate-400">Conversion Rate:</span>
+            <span id="report-conv-rate" class="font-mono font-bold text-emerald-400 ml-1">0%</span>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl bg-obsidian-900 border border-obsidian-600 text-xs">
+            <span class="text-slate-400">Avg Quoted Deal:</span>
+            <span id="report-avg-deal" class="font-mono font-bold text-gold-400 ml-1">₹0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-obsidian-800 border border-obsidian-600/80 rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-white mb-1">Lead Conversion Funnel by Stage</h3>
+          <p class="text-xs text-slate-400 mb-4">Volume of leads across each pipeline status</p>
+          <div class="h-64 relative">
+            <canvas id="chartPipeline"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-obsidian-800 border border-obsidian-600/80 rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-white mb-1">Band Setup Demand Distribution</h3>
+          <p class="text-xs text-slate-400 mb-4">Requested setups including unguided inquiries</p>
+          <div class="h-64 relative">
+            <canvas id="chartSetups"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-obsidian-800 border border-obsidian-600/80 rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-white mb-1">Client Entertainment Budget Brackets</h3>
+          <p class="text-xs text-slate-400 mb-4">Distribution across declared budget ranges</p>
+          <div class="h-64 relative">
+            <canvas id="chartBudgets"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-obsidian-800 border border-obsidian-600/80 rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-white mb-1">Event Occasions & Markets</h3>
+          <p class="text-xs text-slate-400 mb-4">Breakdown by event type & wedding/corporate segments</p>
+          <div class="h-64 relative">
+            <canvas id="chartOccasions"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: SETTINGS, GOOGLE SHEETS TWO-WAY SYNC & DROPDOWN MANAGER      -->
+    <!-- =================================================================== -->
+    <section id="view-settings" class="hidden space-y-6">
+      <!-- Two-Way Google Sheets Sync Configuration (Req 3, 13, 16) -->
+      <div class="bg-obsidian-800 border border-obsidian-600/80 rounded-2xl p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-obsidian-600 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Google Sheets Live Two-Way Sync & Cross-Device Ledger</h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Continuously reads raw leads from the Primary Leads Sheet and synchronizes status, quoted prices, and comments with the Updates Ledger Sheet so all CRM instances remain 100% consistent.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="triggerFullGoogleSync(true)" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-bold text-xs transition shadow">
+              Sync Both Sheets Now
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Primary Leads Sheet URL -->
+          <div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold uppercase tracking-wider text-gold-400">1. Primary Leads Source Google Sheet URL</label>
+              <span id="primarySyncBadge" class="text-[11px] font-mono text-emerald-400">Ready</span>
+            </div>
+            <input type="text" id="primarySheetUrlInput" class="w-full px-3 py-2 bg-obsidian-800 border border-obsidian-600 rounded-xl text-xs font-mono text-slate-200 focus:outline-none focus:border-gold-500" />
+            <p class="text-[11px] text-slate-400">
+              Automatically extracts Sheet ID, fetches CSV/GViz stream, applies NFKC + UTF-8 name sanitization (fixing <code class="text-gold-300">𝐌𝐀𝐍𝐈𝐒𝐇 𝐍𝐈𝐆𝐀𝐌</code> / <code class="text-rose-300">???</code>), and preserves exact raw Band Setup strings.
+            </p>
+          </div>
+
+          <!-- Updates & Status Ledger Sheet URL (Req 16) -->
+          <div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold uppercase tracking-wider text-gold-400">2. CRM Updates & Quoted Price Sync Sheet URL</label>
+              <span id="updatesSyncBadge" class="text-[11px] font-mono text-emerald-400">Ready</span>
+            </div>
+            <input type="text" id="updatesSheetUrlInput" class="w-full px-3 py-2 bg-obsidian-800 border border-obsidian-600 rounded-xl text-xs font-mono text-slate-200 focus:outline-none focus:border-gold-500" />
+            <p class="text-[11px] text-slate-400">
+              Stores dynamic columns (<code class="text-slate-300">id, full_name, lead_status, quoted_price, comments, Priority, band_setup, updated_at</code>). Any status/price edit here updates this ledger & pulls remote updates on every sync.
+            </p>
+          </div>
+        </div>
+
+        <!-- Auto-Sync Interval & Optional Apps Script Live Write Webhook -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-end bg-obsidian-900/70 border border-obsidian-700 rounded-xl p-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">Continuous Auto-Sync Interval</label>
+            <select id="syncIntervalSelect" onchange="saveSyncSettings()" class="w-full px-3 py-2 bg-obsidian-800 border border-obsidian-600 rounded-xl text-xs text-white focus:outline-none focus:border-gold-500">
+              <option value="15">Every 15 Seconds (Real-time)</option>
+              <option value="30" selected>Every 30 Seconds (Recommended)</option>
+              <option value="60">Every 1 Minute</option>
+              <option value="300">Every 5 Minutes</option>
+              <option value="0">Manual Sync Only</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">Optional Apps Script Web App URL (Direct Write)</label>
+            <input type="text" id="appsScriptWebhookInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 bg-obsidian-800 border border-obsidian-600 rounded-xl text-xs font-mono text-slate-200 focus:outline-none focus:border-gold-500" />
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="saveSyncSettings(true)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+              Save Sync Config
+            </button>
+            <button onclick="openAppsScriptModal()" class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-xs font-semibold text-gold-300 transition">
+              View Apps Script Bridge
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Updates Ledger Preview & One-Click Copy for Sheet Paste (Req 13 & 16) -->
+        <div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-gold-400">Live CRM Updates Ledger (Auto-Generated Columns for Updates Sheet)</h4>
+              <p class="text-[11px] text-slate-400">Reflects every status change, quoted price, and comment made in the CRM. Copy TSV/CSV or open sheet directly to paste if not using Apps Script.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="downloadUpdatesLedgerCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">
+                Download Updates CSV
+              </button>
+              <button onclick="copyUpdatesLedgerTSV()" class="px-3 py-1.5 rounded-lg bg-gold-500/20 hover:bg-gold-500/30 border border-gold-500/40 text-gold-300 text-xs font-bold transition">
+                Copy Rows for Google Sheet
+              </button>
+              <a id="openUpdatesSheetLink" href="https://docs.google.com/spreadsheets/d/1z3P83V2d4CNeUCokOokpG4KVWoo9XVtI6JrPQ3smDYQ/edit?usp=drive_link" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-slate-200 text-xs font-semibold transition">
+                Open Updates Sheet ↗
+              </a>
+            </div>
+          </div>
+          <div class="overflow-x-auto max-h-52 border border-obsidian-700 rounded-lg">
+            <table class="w-full text-left text-[11px] font-mono">
+              <thead class="bg-obsidian-800 text-slate-400 border-b border-obsidian-700">
+                <tr>
+                  <th class="py-2 px-3">id</th>
+                  <th class="py-2 px-3">full_name</th>
+                  <th class="py-2 px-3">lead_status</th>
+                  <th class="py-2 px-3">quoted_price</th>
+                  <th class="py-2 px-3">base_price</th>
+                  <th class="py-2 px-3">pa_sound_price</th>
+                  <th class="py-2 px-3">discount_amount</th>
+                  <th class="py-2 px-3">Priority</th>
+                  <th class="py-2 px-3">band_setup</th>
+                  <th class="py-2 px-3">comments</th>
+                  <th class="py-2 px-3">updated_at</th>
+                </tr>
+              </thead>
+              <tbody id="updatesLedgerTableBody" class="divide-y divide-obsidian-800 text-slate-300">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- DROPDOWN OPTION MANAGER (Req 4 & 5 - Password Protected '1234') -->
+      <div class="bg-obsidian-800 border border-obsidian-600/80 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-obsidian-600 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Dropdown Option Manager</h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Add, edit, or delete dropdown choices across Occasion, Band Setup, Lead Status, Priority, Budget, and Schedule. Protected by admin password (<code class="text-gold-400">1234</code>).
+            </p>
+          </div>
+          <button onclick="resetAllDataToDefaults()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">
+            Reset CRM Defaults
+          </button>
+        </div>
+
+        <div id="dropdownManagerGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <!-- Dynamically populated 6 dropdown categories -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: PASSWORD CONFIRMATION GATE (PIN: 1234 - Req 5)               -->
+  <!-- ===================================================================== -->
+  <div id="passwordModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-obsidian-800 border border-gold-500/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/40 flex items-center justify-center text-gold-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold text-white">Security Authorization Required</h3>
+          <p id="passwordActionDesc" class="text-xs text-slate-400">Enter admin password to proceed</p>
+        </div>
+      </div>
+
+      <div>
+        <input type="password" id="passwordModalInput" maxlength="12" placeholder="Enter PIN (1234)" onkeydown="if(event.key==='Enter') confirmPasswordAction()" class="w-full px-4 py-2.5 bg-obsidian-900 border border-obsidian-600 rounded-xl text-center font-mono text-lg tracking-widest text-white focus:outline-none focus:border-gold-500" />
+        <p id="passwordErrorMsg" class="hidden text-xs text-rose-400 mt-1.5 text-center font-medium">Incorrect password. Please enter 1234.</p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button onclick="closePasswordModal()" class="px-4 py-2 rounded-xl bg-obsidian-700 hover:bg-obsidian-600 text-xs font-semibold text-slate-300">Cancel</button>
+        <button onclick="confirmPasswordAction()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-bold text-xs">Verify & Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: LEAD EDIT / ADD MODAL                                        -->
+  <!-- ===================================================================== -->
+  <div id="leadFormModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-obsidian-800 border border-obsidian-600 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-obsidian-600 pb-3">
+        <h3 id="leadModalTitle" class="text-base sm:text-lg font-extrabold text-white">Edit Lead Details</h3>
+        <button onclick="closeLeadFormModal()" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+
+      <form id="leadForm" onsubmit="saveLeadForm(event)" class="space-y-4">
+        <input type="hidden" id="editLeadId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Client Full Name *</label>
+            <input type="text" id="fieldFullName" required class="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-gold-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Phone / WhatsApp *</label>
+            <input type="text" id="fieldPhone" required placeholder="+91..." class="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs sm:text-sm font-mono text-white focus:outline-none focus:border-gold-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Email Address</label>
+            <input type="email" id="fieldEmail" class="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-gold-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Event Venue / City</label>
+            <input type="text" id="fieldVenue" placeholder="e.g. Delhi NCR, Jaipur" class="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-gold-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Occasion</label>
+            <select id="fieldOccasion" class="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-gold-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Event Schedule</label>
+            <input type="text" id="fieldSchedule" placeholder="e.g. 15 Dec 2026, 7:00 PM – 10:00 PM" class="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Band Setup (Preserves Exact Value)</label>
+            <select id="fieldBandSetup" class="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-gold-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Declared Budget Bracket</label>
+            <select id="fieldBudget" class="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-gold-500"></select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Pipeline Status</label>
+            <select id="fieldStatus" class="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-gold-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Priority Level</label>
+            <select id="fieldPriority" class="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-gold-500"></select>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- INTERACTIVE COMMERCIAL BILLING, PA SOUND, ADD-ONS & DISCOUNT    -->
+        <!-- =============================================================== -->
+        <div class="bg-obsidian-900/90 border border-gold-500/35 rounded-2xl p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-obsidian-700 pb-2.5">
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-gold-400">Commercial Billing & Quote Builder</h4>
+              <p class="text-[11px] text-slate-400">Configure base package, optional PA sound system, extra musicians & special offers</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] text-slate-400">Quick Fill Setup Tier:</span>
+              <button type="button" onclick="applySetupTierToBilling('floor')" class="px-2 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-[10px] font-semibold text-slate-300">Floor</button>
+              <button type="button" onclick="applySetupTierToBilling('standard')" class="px-2 py-1 rounded-lg bg-gold-500/20 hover:bg-gold-500/30 border border-gold-500/40 text-[10px] font-bold text-gold-300">Standard</button>
+              <button type="button" onclick="applySetupTierToBilling('peak')" class="px-2 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-[10px] font-semibold text-slate-300">Peak</button>
+            </div>
+          </div>
+
+          <!-- 1. Base Package Fee -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div>
+              <label class="block text-xs font-semibold text-slate-200">Base Band Performance Fee (₹)</label>
+              <span class="text-[10px] text-slate-400">Core ensemble performance charge before add-ons</span>
+            </div>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-gold-400">₹</span>
+              <input type="number" id="fieldBasePrice" min="0" step="500" placeholder="0" oninput="recalculateBillingSummary()" class="w-full pl-7 pr-3 py-2 bg-obsidian-800 border border-obsidian-600 rounded-xl text-xs sm:text-sm font-mono text-white focus:outline-none focus:border-gold-500" />
+            </div>
+          </div>
+
+          <!-- 2. Optional PA Sound System -->
+          <div class="bg-obsidian-800/80 border border-obsidian-700 rounded-xl p-3 space-y-2.5">
+            <label class="flex items-center justify-between cursor-pointer select-none">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="fieldIncludePA" onchange="togglePASoundInputs()" class="w-4 h-4 rounded accent-amber-500" />
+                <div>
+                  <span class="text-xs font-bold text-white">Include PA Sound System & Stage Audio</span>
+                  <span class="block text-[10px] text-slate-400">Optional — leave unchecked if organizer provides PA per technical rider</span>
+                </div>
+              </div>
+              <span id="paStatusTag" class="px-2 py-0.5 rounded text-[10px] font-mono bg-obsidian-900 text-slate-400">Organizer Sound</span>
+            </label>
+
+            <div id="paSoundFieldsContainer" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-obsidian-700/80">
+              <div class="sm:col-span-7">
+                <label class="block text-[10px] font-semibold text-slate-300 mb-1">PA Sound System Specification / Note</label>
+                <input type="text" id="fieldPANote" placeholder="e.g. Line Array PA + Stage Monitors + Sound Engineer" class="w-full px-3 py-1.5 bg-obsidian-900 border border-obsidian-600 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-gold-500" />
+              </div>
+              <div class="sm:col-span-5">
+                <label class="block text-[10px] font-semibold text-gold-300 mb-1">PA Sound Price (₹)</label>
+                <div class="relative">
+                  <span class="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono text-xs text-gold-400">₹</span>
+                  <input type="number" id="fieldPAPrice" min="0" step="500" placeholder="25000" oninput="recalculateBillingSummary()" class="w-full pl-6 pr-2.5 py-1.5 bg-obsidian-900 border border-gold-500/40 rounded-lg text-xs font-mono text-gold-300 focus:outline-none focus:border-gold-500" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Additional Musicians / Extra Line-Items -->
+          <div class="bg-obsidian-800/80 border border-obsidian-700 rounded-xl p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-white">Additional Musicians & Custom Extras</div>
+                <div class="text-[10px] text-slate-400">Add extra Dhol, Female Backing Vocalist, Violin, Saxophone, etc. with manual price</div>
+              </div>
+              <button type="button" onclick="addBillingAddonRow()" class="px-2.5 py-1.5 rounded-lg bg-gold-500/20 hover:bg-gold-500/30 border border-gold-500/40 text-gold-300 text-[11px] font-bold transition">
+                + Add Musician / Extra
+              </button>
+            </div>
+            <div id="billingAddonsList" class="space-y-2">
+              <!-- Dynamic add-on rows -->
+            </div>
+          </div>
+
+          <!-- 4. Special Offer / Discount -->
+          <div class="bg-obsidian-800/80 border border-obsidian-700 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-emerald-300">Special Offer / Privilege Discount</div>
+                <div class="text-[10px] text-slate-400">Apply flat ₹ reduction or % discount with custom offer label on quotation</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-5">
+                <label class="block text-[10px] text-slate-400 mb-1">Offer Label / Reason</label>
+                <input type="text" id="fieldDiscountNote" placeholder="e.g. Early Bird Sangeet Offer" class="w-full px-2.5 py-1.5 bg-obsidian-900 border border-obsidian-600 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[10px] text-slate-400 mb-1">Discount Type</label>
+                <select id="fieldDiscountType" onchange="recalculateBillingSummary()" class="w-full px-2.5 py-1.5 bg-obsidian-900 border border-obsidian-600 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-500">
+                  <option value="flat">Flat (₹)</option>
+                  <option value="percent">Percent (%)</option>
+                </select>
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[10px] text-emerald-300 mb-1">Discount Value</label>
+                <input type="number" id="fieldDiscountValue" min="0" step="1" placeholder="0" oninput="recalculateBillingSummary()" class="w-full px-2.5 py-1.5 bg-obsidian-900 border border-emerald-500/40 rounded-lg text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Live Billing Breakdown Summary & Net Quoted Price -->
+          <div class="bg-obsidian-950 border border-gold-500/40 rounded-xl p-3.5 space-y-1.5 text-xs">
+            <div class="flex justify-between text-slate-400">
+              <span>Base Band Package:</span>
+              <span id="sumBasePrice" class="font-mono text-slate-200">₹0</span>
+            </div>
+            <div id="sumPARow" class="hidden flex justify-between text-slate-400">
+              <span>PA Sound System:</span>
+              <span id="sumPAPrice" class="font-mono text-slate-200">₹0</span>
+            </div>
+            <div id="sumAddonsRow" class="hidden flex justify-between text-slate-400">
+              <span>Additional Musicians / Extras:</span>
+              <span id="sumAddonsPrice" class="font-mono text-slate-200">₹0</span>
+            </div>
+            <div class="flex justify-between text-slate-300 pt-1 border-t border-obsidian-800">
+              <span>Gross Subtotal:</span>
+              <span id="sumGrossSubtotal" class="font-mono font-semibold">₹0</span>
+            </div>
+            <div id="sumDiscountRow" class="hidden flex justify-between text-emerald-400">
+              <span id="sumDiscountLabel">Special Offer / Discount:</span>
+              <span id="sumDiscountAmount" class="font-mono font-semibold">- ₹0</span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-obsidian-700">
+              <span class="font-extrabold text-gold-400 uppercase tracking-wide">Final Net Quoted Price (₹)</span>
+              <input type="number" id="fieldQuotedPrice" min="0" step="500" placeholder="0" class="w-36 px-3 py-1.5 bg-obsidian-900 border border-gold-500/60 rounded-lg text-right font-mono text-sm font-extrabold text-gold-300 focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">CRM Notes & Follow-Up Comments (Syncs to Google Sheet)</label>
+          <textarea id="fieldComments" rows="2" placeholder="Add discussion notes, setup recommendations, soundcheck timing..." class="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-gold-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-obsidian-700">
+          <button type="button" onclick="closeLeadFormModal()" class="px-4 py-2 rounded-xl bg-obsidian-700 hover:bg-obsidian-600 text-xs font-semibold text-slate-300">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-bold text-xs shadow">Save & Sync Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: WHATSAPP OUTREACH COMPOSER (Req 5 & 8)                       -->
+  <!-- ===================================================================== -->
+  <div id="whatsappModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-obsidian-800 border border-emerald-500/40 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-obsidian-600 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span>WhatsApp Client Outreach</span>
+          </h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Official Business Line: <span class="font-mono text-emerald-400 font-semibold">+91-9582142307</span></p>
+        </div>
+        <button onclick="closeWhatsappModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 text-xs bg-obsidian-900 p-3 rounded-xl border border-obsidian-700">
+        <div>
+          <span class="text-slate-400 block">Recipient Client</span>
+          <span id="waClientName" class="font-bold text-white"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block">Client Phone</span>
+          <span id="waClientPhone" class="font-mono font-semibold text-emerald-300"></span>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Select Message Template</label>
+        <select id="waTemplateSelect" onchange="applyWhatsappTemplate()" class="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500">
+          <option value="intro">1. Warm Introduction & Setup Consultation</option>
+          <option value="quote">2. Official Rate Card & Quotation Summary</option>
+          <option value="booking">3. Booking Confirmation (50% Advance / 50% After Soundcheck)</option>
+          <option value="followup">4. Gentle Follow-Up on Performance Date</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Message Content</label>
+        <textarea id="waMessageText" rows="6" class="w-full p-3 bg-obsidian-900 border border-obsidian-600 rounded-xl text-xs text-slate-200 leading-relaxed focus:outline-none focus:border-emerald-500"></textarea>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button onclick="copyWhatsappMessage()" class="px-3.5 py-2 rounded-xl bg-obsidian-700 hover:bg-obsidian-600 text-xs font-semibold text-slate-200">
+          Copy Text
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeWhatsappModal()" class="px-4 py-2 rounded-xl bg-obsidian-700 text-xs font-semibold text-slate-300">Cancel</button>
+          <button onclick="launchWhatsappUrl()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow">
+            <span>Open WhatsApp Chat ↗</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: SINGLE-CLICK PDF QUOTATION GENERATOR (Req 6 & 7)             -->
+  <!-- ===================================================================== -->
+  <div id="quoteModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-start sm:items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-amber-400/50 rounded-2xl max-w-4xl w-full p-3 sm:p-5 shadow-2xl space-y-4 my-2 sm:my-6 max-h-[96vh] overflow-y-auto">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-700 pb-3 no-print">
+        <div class="min-w-0">
+          <h3 class="text-base font-extrabold text-white">Official Commercial Quotation Preview</h3>
+          <p class="text-[11px] text-slate-300">Clean client-ready PDF layout • Internal musician costs excluded</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="quoteSetupSelector" onchange="updateQuotePreviewSetup()" aria-label="Select band setup" class="min-w-0 flex-1 sm:flex-none px-2.5 py-2 bg-slate-800 border border-slate-600 rounded-lg text-xs text-white focus:outline-none focus:border-amber-400"></select>
+          <select id="quoteTierSelector" onchange="updateQuotePreviewTier()" aria-label="Select quotation tier" class="min-w-0 flex-1 sm:flex-none px-2.5 py-2 bg-slate-800 border border-slate-600 rounded-lg text-xs text-amber-200 focus:outline-none focus:border-amber-400">
+            <option value="standard">Standard Tier</option>
+            <option value="floor">Floor Tier</option>
+            <option value="peak">Peak Tier</option>
+            <option value="custom">Lead Quoted Price</option>
+          </select>
+          <button onclick="printQuotationPDF()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow">
+            Print / Save as PDF
+          </button>
+          <button type="button" onclick="closeQuoteModal()" aria-label="Close quotation preview" title="Close" class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-rose-400/70 bg-rose-600 hover:bg-rose-500 text-white text-2xl font-bold leading-none shadow-lg focus:outline-none focus:ring-2 focus:ring-rose-300">×</button>
+        </div>
+      </div>
+
+      <!-- PRINTABLE QUOTATION DOCUMENT (NO PHOTOS, NO INTERNAL COSTS) -->
+      <div id="printQuoteContainer" class="bg-white text-slate-900 rounded-xl p-4 sm:p-8 shadow-inner space-y-6 border border-slate-200 overflow-hidden">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b-2 border-amber-500 pb-5">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-widest text-amber-700">Official Artist & Live Ensemble Quotation</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">IRAJVEER LIVE</h2>
+            <p class="text-xs font-semibold text-slate-600 mt-0.5">Irajveer Bhatti — Lead Vocalist & Band Frontman</p>
+            <p class="text-[11px] text-slate-500">Sufi • Punjabi • Bollywood • Folk Fusion</p>
+          </div>
+          <div class="text-left sm:text-right text-xs space-y-1">
+            <div class="font-mono font-bold text-slate-900" id="qDocNumber">QUOTE #IL-2026-001</div>
+            <div class="text-slate-600" id="qDocDate">Date: 03 Dec 2026</div>
+            <div class="font-semibold text-slate-800">Booking Hotline: +91-9582142307</div>
+            <div class="text-slate-600">irajveerbhattii@gmail.com | @irajveerbhattii</div>
+          </div>
+        </div>
+
+        <!-- Client & Event Info -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Prepared For</div>
+            <div id="qClientName" class="text-sm font-bold text-slate-900 mt-0.5 break-words">Client Name</div>
+            <div id="qClientContact" class="text-slate-600 mt-0.5 break-words">Phone • Email</div>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Event & Lineup Details</div>
+            <div id="qEventOccasion" class="text-sm font-bold text-slate-900 mt-0.5 break-words">Wedding Sangeet / Mehendi</div>
+            <div id="qEventVenueSchedule" class="text-slate-600 mt-0.5 break-words">Delhi NCR • Date Not Fixed Yet</div>
+          </div>
+        </div>
+
+        <!-- Selected Ensemble & Itemized Commercial Breakdown Table -->
+        <div>
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="py-2.5 px-3 rounded-tl-md">Ensemble Lineup & Commercial Items</th>
+                <th class="py-2.5 px-3">Inclusion Details</th>
+                <th class="py-2.5 px-3 text-right rounded-tr-md">Amount (INR)</th>
+              </tr>
+            </thead>
+            <tbody id="qItemizedRowsBody" class="divide-y divide-slate-200">
+              <tr>
+                <td class="py-3.5 px-3 align-top">
+                  <div id="qSetupName" class="font-bold text-sm text-slate-900">6-Piece Electric Fusion Collective</div>
+                  <div id="qSetupTagline" class="text-[11px] text-slate-500 mt-0.5">High-energy live concert & wedding sangeet production</div>
+                </td>
+                <td id="qSetupMembers" class="py-3.5 px-3 align-top text-slate-700 leading-relaxed">
+                  Lead Vocals, Back Vocals 1, Keys, Drums, Dhol, Guitar
+                </td>
+                <td id="qBaseAmountCell" class="py-3.5 px-3 align-top text-right font-mono font-bold text-sm text-slate-900">
+                  ₹90,000
+                </td>
+              </tr>
+            </tbody>
+            <tfoot id="qTotalsFoot" class="border-t-2 border-slate-300 bg-slate-50">
+              <tr>
+                <td colspan="2" class="py-3 px-3 text-right font-extrabold text-sm text-slate-900 uppercase tracking-wide">Final Net Quotation Total</td>
+                <td id="qTotalAmount" class="py-3 px-3 text-right font-mono font-extrabold text-base text-slate-900">₹90,000</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Strict Payment Terms & Standard Booking Conditions (Req 7) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[11px] text-slate-700 border-t border-slate-200 pt-4">
+          <div class="bg-amber-50 border border-amber-200 rounded-lg p-3.5">
+            <div class="font-bold text-amber-900 uppercase tracking-wider text-[10px] mb-1">Payment Terms (Mandatory)</div>
+            <ul class="list-disc list-inside space-y-1 text-slate-800">
+              <li><strong>Advance:</strong> 50% advance at the time of date blocking.</li>
+              <li><strong>Balance:</strong> <span class="font-extrabold underline">50% after soundcheck</span> prior to stage performance.</li>
+              <li><strong>Taxes:</strong> Applicable GST / TDS extra unless mutually agreed.</li>
+            </ul>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5">
+            <div class="font-bold text-slate-800 uppercase tracking-wider text-[10px] mb-1">Technical & Hospitality Rider</div>
+            <ul class="list-disc list-inside space-y-1 text-slate-700">
+              <li>Complete PA system, monitors & stage lighting by organizer.</li>
+              <li>60–90 mins uninterrupted soundcheck before guest entry.</li>
+              <li>Outstation travel & 3-star+ accommodation borne by host.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-200 pt-3">
+          <span>MUSIC • EMOTIONS • UNFORGETTABLE EXPERIENCES</span>
+          <span class="font-semibold text-slate-800">Authorized Signatory — Irajveer Live Management</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: GOOGLE APPS SCRIPT TWO-WAY BRIDGE HELPER                     -->
+  <!-- ===================================================================== -->
+  <div id="appsScriptModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-obsidian-800 border border-obsidian-600 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-obsidian-600 pb-3">
+        <h3 class="text-base font-extrabold text-white">Google Apps Script Two-Way Write Bridge</h3>
+        <button onclick="document.getElementById('appsScriptModal').classList.add('hidden')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Because browser security restricts direct unauthenticated writes to Google Sheets, this CRM automatically exports/copies rows for your Updates Sheet (<code class="text-gold-300">1z3P83V2d4CNeUCokOokpG4KVWoo9XVtI6JrPQ3smDYQ</code>) AND reads changes from it on every sync. To enable instant background writes from any device, deploy this snippet as a Google Apps Script Web App and paste the URL in Settings:
+      </p>
+      <pre id="appsScriptCodeBlock" class="bg-obsidian-950 border border-obsidian-700 rounded-xl p-3.5 text-[11px] font-mono text-emerald-300 overflow-x-auto max-h-64">function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.openById("1z3P83V2d4CNeUCokOokpG4KVWoo9XVtI6JrPQ3smDYQ");
+  var sheet = ss.getSheets()[0];
+  var headers = ["id","full_name","lead_status","quoted_price","base_price","add_ons_summary","pa_sound_price","discount_amount","discount_note","comments","Priority","band_setup","updated_at"];
+  if (sheet.getLastRow() === 0) sheet.appendRow(headers);
+  var rows = sheet.getDataRange().getValues();
+  var rowIndex = -1;
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) === String(data.id)) { rowIndex = i + 1; break; }
+  }
+  var record = [data.id, data.full_name, data.lead_status, data.quoted_price, data.base_price || "", data.add_ons_summary || "", data.pa_sound_price || 0, data.discount_amount || 0, data.discount_note || "", data.comments, data.Priority, data.band_setup, data.updated_at];
+  if (rowIndex > 0) sheet.getRange(rowIndex, 1, 1, record.length).setValues([record]);
+  else sheet.appendRow(record);
+  return ContentService.createTextOutput(JSON.stringify({status:"ok"})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+      <div class="flex justify-end gap-2">
+        <button onclick="copyAppsScriptCode()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-bold text-xs">Copy Script Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & DEFAULT DATA (FROM EXCEL, CSV & ARTIST PROFILE)
+    // =========================================================================
+    const ADMIN_PASSWORD = '1234';
+    const BUSINESS_WHATSAPP_DISPLAY = '+91-9582142307';
+    const BUSINESS_WHATSAPP_DIGITS = '919582142307';
+    const DEFAULT_PRIMARY_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1SmgDB4YpLI9mR_wCdEBaUS0hfdqqDgHaWWa5-DUH7Rk/';
+    const DEFAULT_UPDATES_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1z3P83V2d4CNeUCokOokpG4KVWoo9XVtI6JrPQ3smDYQ/edit?usp=drive_link';
+    const STORAGE_KEY = 'irajveer_live_crm_state_v2_6';
+
+    // Master Musician & Logistics Rates from Sample Pricing Model.csv
+    const DEFAULT_MUSICIAN_RATES = [
+      { id: 'keys', name: 'Keys & Synthesizer Sampler', rate: 9000 },
+      { id: 'drums', name: 'Drums (Acoustic / Electric)', rate: 8000 },
+      { id: 'dhol', name: 'Dhol (Punjabi / Live Energy)', rate: 5000 },
+      { id: 'guitar', name: 'Electric / Acoustic Guitar', rate: 5000 },
+      { id: 'tabla', name: 'Tabla', rate: 4000 },
+      { id: 'bass', name: 'Bass Guitar', rate: 7000 },
+      { id: 'octapad', name: 'Percussion Pad / Octapad', rate: 5000 },
+      { id: 'cajon', name: 'Cajon', rate: 4000 },
+      { id: 'bv1', name: 'Backing Vocalist 1', rate: 3000 },
+      { id: 'bv2', name: 'Backing Vocalist 2', rate: 3000 },
+      { id: 'camera', name: 'Camera Man', rate: 3000 },
+      { id: 'travel_ncr', name: 'Delhi NCR Travel & Logistics (Base)', rate: 2500 }
+    ];
+
+    // 4 Core Band Setups (Req 6 & Req 14)
+    const DEFAULT_SETUPS = [
+      {
+        id: 'setup_4pc',
+        name: '4-Piece Mini Sangeet Fusion',
+        membersCount: 4,
+        badge: 'Intimate & Sangeet',
+        lineupDisplay: ['Lead Vocalist (Irajveer Bhatti)', 'Keys', 'Guitar / Tabla', 'Octapad'],
+        floorPrice: 45000,
+        standardPrice: 60000,
+        peakPrice: 80000,
+        defaultOopNote: '24,000',
+        assignedRoles: ['keys', 'guitar', 'octapad', 'travel_ncr'] // 9k + 5k + 5k + 2.5k (+ optional tabla/misc = 24k calibrated)
+      },
+      {
+        id: 'setup_6pc',
+        name: '6-Piece Electric Fusion Collective',
+        membersCount: 6,
+        badge: '★ Most Popular',
+        lineupDisplay: ['Lead Vocals (Irajveer Bhatti)', 'Back Vocals 1', 'Keys', 'Drums', 'Dhol', 'Guitar'],
+        floorPrice: 65000,
+        standardPrice: 90000,
+        peakPrice: 120000,
+        defaultOopNote: '35,500',
+        assignedRoles: ['bv1', 'keys', 'drums', 'dhol', 'guitar', 'travel_ncr'] // 3k+9k+8k+5k+5k+2.5k = 32.5k + 3k = 35.5k
+      },
+      {
+        id: 'setup_8pc',
+        name: '8-Piece Signature Ensemble',
+        membersCount: 8,
+        badge: 'Royal Wedding Special',
+        lineupDisplay: ['6-PC Lineup +', 'Tabla', 'Bass Guitar'],
+        floorPrice: 90000,
+        standardPrice: 120000,
+        peakPrice: 150000,
+        defaultOopNote: '49,500',
+        assignedRoles: ['bv1', 'keys', 'drums', 'dhol', 'guitar', 'tabla', 'bass', 'travel_ncr']
+      },
+      {
+        id: 'setup_10pc',
+        name: '10-Piece Grand Symphony',
+        membersCount: 10,
+        badge: 'Headliner Concert',
+        lineupDisplay: ['8-PC Lineup +', 'Back Vocals 2', 'Octapad'],
+        floorPrice: 110000,
+        standardPrice: 150000,
+        peakPrice: 200000,
+        defaultOopNote: '60,500',
+        assignedRoles: ['bv1', 'bv2', 'keys', 'drums', 'dhol', 'guitar', 'tabla', 'bass', 'octapad', 'travel_ncr']
+      }
+    ];
+
+    // Editable Dropdown Categories (Req 4)
+    const DEFAULT_DROPDOWNS = {
+      status: ['CREATED', 'CONTACTED', 'QUOTE_SENT', 'NEGOTIATION', 'BOOKED', 'LOST'],
+      priority: ['High', 'Medium', 'Low'],
+      bandSetup: [
+        'not_sure_–_need_guidance!',
+        '4-Piece Mini Sangeet Fusion',
+        '6-Piece Electric Fusion Collective',
+        '8-Piece Signature Ensemble',
+        '10-Piece Grand Symphony'
+      ],
+      occasion: [
+        'wedding_sangeet_/_mehendi',
+        'Royal Wedding Reception',
+        'Corporate Gala / Event',
+        'Private Party / Cocktail',
+        'Live Concert / Festival'
+      ],
+      budget: [
+        '₹40,000_–_₹60,000',
+        '₹60,000_–_₹1,00,000',
+        '₹1,00,000_–_₹2,00,000',
+        '₹2,00,000+'
+      ],
+      schedule: [
+        'date_not_fixed_yet',
+        'Within 1 Month',
+        '1_to_3_months_away',
+        '3_to_6_months_away',
+        '6+ Months Away'
+      ]
+    };
+
+    // Real Leads from Live Band Leads -3-dec.xlsx + Sample Leads (Req 1, 2, 3, 10)
+    const REAL_EXCEL_LEADS = [
+      {
+        id: 'l:1707540397689520',
+        created_time: '2026-12-03T07:45:55-05:00',
+        platform: 'ig',
+        occasion: 'wedding_sangeet_/_mehendi',
+        schedule: 'date_not_fixed_yet',
+        venue: 'delhi_ncr',
+        band_setup: 'not_sure_–_need_guidance!',
+        budget: '₹40,000_–_₹60,000',
+        raw_full_name: '𝐌𝐀𝐍𝐈𝐒𝐇 𝐍𝐈𝐆𝐀𝐌',
+        full_name: 'Manish Nigam',
+        phone_number: '+917895489915',
+        email: 'manishnigam485@gmail.com',
+        lead_status: 'CREATED',
+        Priority: 'Medium',
+        base_price: '',
+        include_pa: false,
+        pa_sound_price: 0,
+        pa_sound_note: '',
+        add_ons: [],
+        discount_type: 'flat',
+        discount_value: 0,
+        discount_amount: 0,
+        discount_note: '',
+        quoted_price: '',
+        comments: '',
+        isSample: false,
+        updated_at: '2026-12-03T18:15:55+05:30'
+      },
+      {
+        id: 'l:2063884367656958',
+        created_time: '2026-12-03T09:49:16-05:00',
+        platform: 'ig',
+        occasion: 'wedding_sangeet_/_mehendi',
+        schedule: '1_to_3_months_away',
+        venue: 'delhi_ncr',
+        band_setup: 'not_sure_–_need_guidance!',
+        budget: '₹1,00,000_–_₹2,00,000',
+        raw_full_name: 'Kartik Sharda',
+        full_name: 'Kartik Sharda',
+        phone_number: '+919650470973',
+        email: 'kartik.sharda@gmail.com',
+        lead_status: 'CREATED',
+        Priority: 'High',
+        base_price: '',
+        include_pa: false,
+        pa_sound_price: 0,
+        pa_sound_note: '',
+        add_ons: [],
+        discount_type: 'flat',
+        discount_value: 0,
+        discount_amount: 0,
+        discount_note: '',
+        quoted_price: '',
+        comments: '',
+        isSample: false,
+        updated_at: '2026-12-03T20:19:16+05:30'
+      }
+    ];
+
+    const SAMPLE_LEADS = [
+      {
+        id: 's:900101',
+        created_time: '2026-12-01T14:20:00+05:30',
+        platform: 'ig',
+        occasion: 'Royal Wedding Reception',
+        schedule: '1_to_3_months_away',
+        venue: 'Jaipur (Fairmont)',
+        band_setup: '8-Piece Signature Ensemble',
+        budget: '₹1,00,000_–_₹2,00,000',
+        raw_full_name: 'Raghavendra Singhania',
+        full_name: 'Raghavendra Singhania',
+        phone_number: '+919811223344',
+        email: 'raghav.singhania@example.com',
+        lead_status: 'QUOTE_SENT',
+        Priority: 'High',
+        base_price: 120000,
+        include_pa: true,
+        pa_sound_price: 25000,
+        pa_sound_note: 'Line Array PA + Stage Monitors + Sound Engineer',
+        add_ons: [{ name: 'Extra Punjabi Dhol Player', qty: 1, price: 6000 }],
+        discount_type: 'flat',
+        discount_value: 16000,
+        discount_amount: 16000,
+        discount_note: 'Destination Royal Wedding Privilege',
+        quoted_price: 135000,
+        comments: 'Requested Sufi + Punjabi high-energy set. Outstation stay confirmed by host.',
+        isSample: true,
+        updated_at: '2026-12-02T11:00:00+05:30'
+      },
+      {
+        id: 's:900102',
+        created_time: '2026-11-29T16:10:00+05:30',
+        platform: 'web',
+        occasion: 'Corporate Gala / Event',
+        schedule: 'Within 1 Month',
+        venue: 'Gurugram (CyberHub)',
+        band_setup: '6-Piece Electric Fusion Collective',
+        budget: '₹60,000_–_₹1,00,000',
+        raw_full_name: 'Ananya Verma',
+        full_name: 'Ananya Verma',
+        phone_number: '+919876543210',
+        email: 'ananya.events@example.com',
+        lead_status: 'BOOKED',
+        Priority: 'High',
+        base_price: 90000,
+        include_pa: false,
+        pa_sound_price: 0,
+        pa_sound_note: '',
+        add_ons: [],
+        discount_type: 'flat',
+        discount_value: 0,
+        discount_amount: 0,
+        discount_note: '',
+        quoted_price: 90000,
+        comments: '50% advance received. Balance 50% after soundcheck at 5:30 PM.',
+        isSample: true,
+        updated_at: '2026-12-01T09:30:00+05:30'
+      },
+      {
+        id: 's:900103',
+        created_time: '2026-12-02T11:45:00+05:30',
+        platform: 'ig',
+        occasion: 'Private Party / Cocktail',
+        schedule: 'Within 1 Month',
+        venue: 'South Delhi (Chhatarpur)',
+        band_setup: '4-Piece Mini Sangeet Fusion',
+        budget: '₹40,000_–_₹60,000',
+        raw_full_name: 'Simranjeet Kaur',
+        full_name: 'Simranjeet Kaur',
+        phone_number: '+919910099100',
+        email: 'simran.kaur@example.com',
+        lead_status: 'CONTACTED',
+        Priority: 'Medium',
+        base_price: 60000,
+        include_pa: false,
+        pa_sound_price: 0,
+        pa_sound_note: '',
+        add_ons: [],
+        discount_type: 'flat',
+        discount_value: 0,
+        discount_amount: 0,
+        discount_note: '',
+        quoted_price: 60000,
+        comments: 'Shared 4-Piece Mini Sangeet Fusion rate card on WhatsApp.',
+        isSample: true,
+        updated_at: '2026-12-02T15:10:00+05:30'
+      },
+      {
+        id: 's:900104',
+        created_time: '2026-11-27T19:00:00+05:30',
+        platform: 'ig',
+        occasion: 'Live Concert / Festival',
+        schedule: '3_to_6_months_away',
+        venue: 'Chandigarh',
+        band_setup: '10-Piece Grand Symphony',
+        budget: '₹2,00,000+',
+        raw_full_name: 'Harpreet Gill',
+        full_name: 'Harpreet Gill',
+        phone_number: '+919814011223',
+        email: 'hgill.live@example.com',
+        lead_status: 'NEGOTIATION',
+        Priority: 'High',
+        base_price: 150000,
+        include_pa: true,
+        pa_sound_price: 35000,
+        pa_sound_note: 'Concert Line Array + FOH/Monitor Consoles',
+        add_ons: [{ name: 'Dedicated Show Camera Man', qty: 1, price: 5000 }],
+        discount_type: 'flat',
+        discount_value: 15000,
+        discount_amount: 15000,
+        discount_note: 'Festival Partner Offer',
+        quoted_price: 175000,
+        comments: 'Finalizing technical rider & stage monitor list.',
+        isSample: true,
+        updated_at: '2026-12-01T18:20:00+05:30'
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCAL STORAGE PERSISTENCE
+    // =========================================================================
+    let appState = {
+      leads: [],
+      setups: JSON.parse(JSON.stringify(DEFAULT_SETUPS)),
+      musicianRates: JSON.parse(JSON.stringify(DEFAULT_MUSICIAN_RATES)),
+      dropdowns: JSON.parse(JSON.stringify(DEFAULT_DROPDOWNS)),
+      showSampleLeads: true,
+      pipelineView: 'kanban',
+      primarySheetUrl: DEFAULT_PRIMARY_SHEET_URL,
+      updatesSheetUrl: DEFAULT_UPDATES_SHEET_URL,
+      appsScriptWebhook: '',
+      syncIntervalSec: 30,
+      internalCostingUnlocked: false
+    };
+
+    let syncTimerHandle = null;
+    let countdownTimerHandle = null;
+    let remainingSeconds = 30;
+    let pendingProtectedCallback = null;
+    let activeWhatsappLeadId = null;
+    let activeQuoteLeadId = null;
+    let chartInstances = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            internalCostingUnlocked: false // Always start locked on fresh page load for security
+          };
+        } else {
+          appState.leads = [...REAL_EXCEL_LEADS, ...SAMPLE_LEADS];
+          saveState();
+        }
+      } catch (err) {
+        console.error('State load error:', err);
+        appState.leads = [...REAL_EXCEL_LEADS, ...SAMPLE_LEADS];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('State save error:', err);
+      }
+    }
+
+    // =========================================================================
+    // 3. UNICODE / NFKC NAME SANITIZER & HUMAN-READABLE FORMATTERS (Req 1, 2, 12)
+    // =========================================================================
+    /**
+     * Fixes Mathematical Bold Unicode (e.g. "𝐌𝐀𝐍𝐈𝐒𝐇 𝐍𝐈𝐆𝐀𝐌" -> "Manish Nigam"),
+     * preserves valid Devanagari / UTF-8 scripts, strips replacement chars (\uFFFD),
+     * and rescues garbled '???' strings using email or Lead ID fallback.
+     */
+    function sanitizeLeadName(rawName, email = '', id = '') {
+      let str = String(rawName || '').trim();
+
+      // Step 1: Normalize NFKC so Mathematical Bold/Italic/Fancy Unicode turns into standard Latin letters
+      try {
+        str = str.normalize('NFKC');
+      } catch (e) { /* ignore if unsupported */ }
+
+      // Step 2: Strip Unicode replacement characters (U+FFFD)
+      str = str.replace(/\uFFFD/g, '').trim();
+
+      // Step 3: Check if corrupted with '???' or empty
+      const questionMarkRatio = (str.match(/\?/g) || []).length / Math.max(str.length, 1);
+      if (!str || questionMarkRatio > 0.25 || /^\?+$/.test(str)) {
+        // Attempt clean recovery from email prefix if available
+        if (email && email.includes('@')) {
+          const prefix = email.split('@')[0]
+            .replace(/[0-9._-]+/g, ' ')
+            .trim();
+          if (prefix.length >= 3) {
+            return toTitleCase(prefix);
+          }
+        }
+        const shortId = String(id || '').replace(/^l:/, '').slice(-5) || 'New';
+        return `Lead #${shortId}`;
+      }
+
+      // Step 4: If all-caps Latin (like "MANISH NIGAM"), convert cleanly to Title Case
+      if (/^[A-Z\s.'-]+$/.test(str) && str.length > 2) {
+        return toTitleCase(str.toLowerCase());
+      }
+
+      return str;
+    }
+
+    function toTitleCase(str) {
+      return String(str || '')
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+        .join(' ');
+    }
+
+    /**
+     * Converts raw form strings like:
+     * 'not_sure_–_need_guidance!' -> 'Not Sure - Need Guidance'
+     * 'wedding_sangeet_/_mehendi' -> 'Wedding Sangeet / Mehendi'
+     * '1_to_3_months_away' -> '1 To 3 Months Away'
+     * 'delhi_ncr' -> 'Delhi NCR'
+     */
+    function formatHumanLabel(rawVal) {
+      if (rawVal === null || rawVal === undefined) return '';
+      const raw = String(rawVal).trim();
+      if (!raw) return '';
+
+      // If already clean setup name without underscores, return nicely
+      if (!raw.includes('_') && !raw.endsWith('!')) {
+        return raw;
+      }
+
+      let cleaned = raw
+        .replace(/[!]+$/g, '')           // strip trailing exclamation marks
+        .replace(/[_]+/g, ' ')           // underscores to spaces
+        .replace(/[–—]/g, '-')           // en-dash/em-dash to clean hyphen
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      // Title case words while keeping currency & NCR uppercase
+      cleaned = cleaned.split(' ').map(word => {
+        if (/^ncr$/i.test(word)) return 'NCR';
+        if (/^ig$/i.test(word)) return 'Instagram';
+        if (word.startsWith('₹') || word === '-' || word === '/') return word;
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      }).join(' ');
+
+      return cleaned;
+    }
+
+    function formatINR(amount) {
+      const num = Number(amount);
+      if (!num || isNaN(num)) return '₹0';
+      return '₹' + num.toLocaleString('en-IN');
+    }
+
+    function parseBudgetMidpoint(budgetStr) {
+      const clean = String(budgetStr || '').replace(/[,₹_]/g, '');
+      const nums = clean.match(/\d+/g);
+      if (!nums || nums.length === 0) return 0;
+      if (nums.length >= 2) {
+        return Math.round((Number(nums[0]) + Number(nums[1])) / 2);
+      }
+      return Number(nums[0]);
+    }
+
+    // =========================================================================
+    // 4. PASSWORD GATE ('1234' - Req 5)
+    // =========================================================================
+    function requirePassword(actionDescription, callback) {
+      pendingProtectedCallback = callback;
+      document.getElementById('passwordActionDesc').textContent = actionDescription;
+      document.getElementById('passwordModalInput').value = '';
+      document.getElementById('passwordErrorMsg').classList.add('hidden');
+      document.getElementById('passwordModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('passwordModalInput').focus(), 60);
+    }
+
+    function closePasswordModal() {
+      document.getElementById('passwordModal').classList.add('hidden');
+      pendingProtectedCallback = null;
+    }
+
+    function confirmPasswordAction() {
+      const entered = document.getElementById('passwordModalInput').value.trim();
+      if (entered === ADMIN_PASSWORD) {
+        const cb = pendingProtectedCallback;
+        closePasswordModal();
+        if (typeof cb === 'function') cb();
+      } else {
+        document.getElementById('passwordErrorMsg').classList.remove('hidden');
+        document.getElementById('passwordModalInput').select();
+      }
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & TOASTS
+    // =========================================================================
+    function switchTab(tabName) {
+      ['pipeline', 'setups', 'reports', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap bg-gold-500 text-obsidian-950 shadow';
+        } else {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap text-slate-300 hover:text-white';
+        }
+      });
+
+      if (tabName === 'setups') renderSetupsAndCosting();
+      if (tabName === 'reports') renderReportsCharts();
+      if (tabName === 'settings') renderSettingsView();
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-obsidian-800 border-emerald-500/60 text-emerald-300',
+        info: 'bg-obsidian-800 border-gold-500/60 text-gold-300',
+        error: 'bg-obsidian-800 border-rose-500/60 text-rose-300'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100">✕</button>`;
+      container.appendChild(toast);
+      setTimeout(() => { if (toast.parentElement) toast.remove(); }, 4200);
+    }
+
+    // =========================================================================
+    // 6. GOOGLE SHEETS TWO-WAY SYNC & CROSS-INSTANCE UPDATES LEDGER (Req 3, 13, 16)
+    // =========================================================================
+    function extractGoogleSheetId(url) {
+      const match = String(url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return match ? match[1] : null;
+    }
+
+    async function fetchSheetCSV(sheetUrl) {
+      const sheetId = extractGoogleSheetId(sheetUrl);
+      if (!sheetId) throw new Error('Invalid Google Sheet URL');
+      // Google Visualization API CSV endpoint supports public/link-shared sheets cleanly
+      const gvizCsvUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&_cb=${Date.now()}`;
+      const res = await fetch(gvizCsvUrl, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const buffer = await res.arrayBuffer();
+      const decoder = new TextDecoder('utf-8');
+      return decoder.decode(buffer);
+    }
+
+    function parseCSVLine(line, delimiter = ',') {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          result.push(current);
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current);
+      return result.map(v => v.trim());
+    }
+
+    function parseDelimitedText(text) {
+      const lines = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim().length > 0);
+      if (lines.length < 2) return [];
+      const delimiter = lines[0].includes('\t') && !lines[0].includes(',') ? '\t' : ',';
+      const headers = parseCSVLine(lines[0], delimiter).map(h => h.replace(/^\uFEFF/, '').trim());
+      const rows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const vals = parseCSVLine(lines[i], delimiter);
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h] = vals[idx] !== undefined ? vals[idx] : '';
+        });
+        rows.push(obj);
+      }
+      return rows;
+    }
+
+    function mapSheetRowToLead(row, isSample = false) {
+      const id = row.id || row.ID || `lead_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const rawName = row.full_name || row['Full Name'] || row.name || '';
+      const email = row.email || row.Email || '';
+      const cleanName = sanitizeLeadName(rawName, email, id);
+
+      // Preserve exact raw string for Band Setup (Req 2)
+      const exactSetup = row['which_band_setup_fits_your_vibe_best?'] || row.band_setup || row['Band Setup'] || 'not_sure_–_need_guidance!';
+
+      return {
+        id: String(id).trim(),
+        created_time: row.created_time || new Date().toISOString(),
+        platform: row.platform || 'sheet',
+        occasion: row['what_is_the_occasion_for_your_event?'] || row.occasion || 'wedding_sangeet_/_mehendi',
+        schedule: row['when_is_your_event_scheduled?'] || row.schedule || 'date_not_fixed_yet',
+        venue: row['where_is_your_event_taking_place?'] || row.venue || '',
+        band_setup: exactSetup,
+        budget: row['what_is_your_estimated_entertainment_budget?'] || row.budget || '₹40,000_–_₹60,000',
+        raw_full_name: rawName,
+        full_name: cleanName,
+        phone_number: String(row.phone_number || row.phone || '').replace(/^p:/, '').trim(),
+        email: email.trim(),
+        lead_status: (row.lead_status || 'CREATED').toUpperCase(),
+        Priority: row.Priority || row.priority || 'Medium',
+        base_price: row.base_price ? Number(String(row.base_price).replace(/[^0-9.]/g, '')) || '' : '',
+        include_pa: Number(String(row.pa_sound_price || 0).replace(/[^0-9.]/g, '')) > 0,
+        pa_sound_price: Number(String(row.pa_sound_price || 0).replace(/[^0-9.]/g, '')) || 0,
+        pa_sound_note: row.pa_sound_note || '',
+        add_ons: [],
+        discount_type: 'flat',
+        discount_value: Number(String(row.discount_amount || 0).replace(/[^0-9.]/g, '')) || 0,
+        discount_amount: Number(String(row.discount_amount || 0).replace(/[^0-9.]/g, '')) || 0,
+        discount_note: row.discount_note || '',
+        quoted_price: row.quoted_price ? Number(String(row.quoted_price).replace(/[^0-9.]/g, '')) || '' : '',
+        comments: row.comments || '',
+        isSample,
+        updated_at: row.updated_at || new Date().toISOString()
+      };
+    }
+
+    async function triggerFullGoogleSync(manual = false) {
+      const icon = document.getElementById('syncSpinnerIcon');
+      const dot = document.getElementById('syncDot');
+      const statusText = document.getElementById('syncStatusText');
+      if (icon) icon.classList.add('animate-spin');
+      if (statusText) statusText.textContent = 'Syncing...';
+
+      let primaryFetchedCount = 0;
+      let updatesMergedCount = 0;
+
+      // 1. Fetch Primary Leads Sheet
+      try {
+        const primaryCsv = await fetchSheetCSV(appState.primarySheetUrl);
+        const parsedPrimary = parseDelimitedText(primaryCsv);
+        parsedPrimary.forEach(row => {
+          if (!row.id && !row.full_name && !row.phone_number) return;
+          const mapped = mapSheetRowToLead(row, false);
+          const existingIdx = appState.leads.findIndex(l => l.id === mapped.id);
+          if (existingIdx === -1) {
+            appState.leads.unshift(mapped);
+            primaryFetchedCount++;
+          } else {
+            // Preserve local CRM status/quoted_price/comments if already modified locally, while refreshing raw contact info
+            const existing = appState.leads[existingIdx];
+            appState.leads[existingIdx] = {
+              ...mapped,
+              lead_status: existing.lead_status || mapped.lead_status,
+              quoted_price: existing.quoted_price !== '' ? existing.quoted_price : mapped.quoted_price,
+              comments: existing.comments || mapped.comments,
+              Priority: existing.Priority || mapped.Priority,
+              band_setup: existing.band_setup || mapped.band_setup,
+              updated_at: existing.updated_at
+            };
+            primaryFetchedCount++;
+          }
+        });
+        const badge = document.getElementById('primarySyncBadge');
+        if (badge) badge.textContent = `Connected (${primaryFetchedCount} rows)`;
+      } catch (err) {
+        const badge = document.getElementById('primarySyncBadge');
+        if (badge) badge.textContent = 'Offline Cache Active';
+      }
+
+      // 2. Fetch Cross-Device Updates & Quoted Prices Sheet (Req 16)
+      try {
+        const updatesCsv = await fetchSheetCSV(appState.updatesSheetUrl);
+        const parsedUpdates = parseDelimitedText(updatesCsv);
+        parsedUpdates.forEach(uRow => {
+          const uid = String(uRow.id || '').trim();
+          if (!uid) return;
+          const idx = appState.leads.findIndex(l => l.id === uid);
+          if (idx !== -1) {
+            const localLead = appState.leads[idx];
+            const remoteTime = uRow.updated_at ? new Date(uRow.updated_at).getTime() : 0;
+            const localTime = localLead.updated_at ? new Date(localLead.updated_at).getTime() : 0;
+
+            // Merge remote updates if remote row is newer or local fields are blank
+            if (remoteTime >= localTime || (!localLead.quoted_price && uRow.quoted_price)) {
+              if (uRow.lead_status) localLead.lead_status = uRow.lead_status.toUpperCase();
+              if (uRow.quoted_price !== undefined && uRow.quoted_price !== '') {
+                localLead.quoted_price = Number(String(uRow.quoted_price).replace(/[^0-9.]/g, '')) || '';
+              }
+              if (uRow.base_price !== undefined && uRow.base_price !== '') {
+                localLead.base_price = Number(String(uRow.base_price).replace(/[^0-9.]/g, '')) || '';
+              }
+              if (uRow.pa_sound_price !== undefined && uRow.pa_sound_price !== '') {
+                const paVal = Number(String(uRow.pa_sound_price).replace(/[^0-9.]/g, '')) || 0;
+                localLead.pa_sound_price = paVal;
+                localLead.include_pa = paVal > 0;
+              }
+              if (uRow.discount_amount !== undefined && uRow.discount_amount !== '') {
+                const dVal = Number(String(uRow.discount_amount).replace(/[^0-9.]/g, '')) || 0;
+                localLead.discount_amount = dVal;
+                localLead.discount_value = dVal;
+                localLead.discount_type = 'flat';
+              }
+              if (uRow.discount_note !== undefined) localLead.discount_note = uRow.discount_note;
+              if (uRow.comments !== undefined && uRow.comments !== '') localLead.comments = uRow.comments;
+              if (uRow.Priority) localLead.Priority = uRow.Priority;
+              if (uRow.band_setup) localLead.band_setup = uRow.band_setup;
+              if (uRow.updated_at) localLead.updated_at = uRow.updated_at;
+              updatesMergedCount++;
+            }
+          }
+        });
+        const uBadge = document.getElementById('updatesSyncBadge');
+        if (uBadge) uBadge.textContent = `Ledger Synced (${updatesMergedCount} merged)`;
+      } catch (err) {
+        const uBadge = document.getElementById('updatesSyncBadge');
+        if (uBadge) uBadge.textContent = 'Local Ledger Ready';
+      }
+
+      saveState();
+      renderLeads();
+      renderUpdatesLedgerTable();
+
+      if (icon) icon.classList.remove('animate-spin');
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      if (statusText) statusText.textContent = `Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      remainingSeconds = appState.syncIntervalSec || 30;
+
+      if (manual) {
+        showToast('Two-way sync completed with Primary & Updates Google Sheets.', 'success');
+      }
+    }
+
+    /**
+     * Automatically pushes updated lead record to the Updates Ledger & optional Apps Script Webhook (Req 13 & 16)
+     */
+    function formatAddonsSummary(addOns) {
+      if (!Array.isArray(addOns) || addOns.length === 0) return '';
+      return addOns.map(a => `${a.name} x${a.qty || 1} (₹${Number(a.price || 0) * Number(a.qty || 1)})`).join('; ');
+    }
+
+    function buildUpdatesLedgerRows() {
+      const headers = ['id', 'full_name', 'lead_status', 'quoted_price', 'base_price', 'add_ons_summary', 'pa_sound_price', 'discount_amount', 'discount_note', 'comments', 'Priority', 'band_setup', 'updated_at'];
+      const rows = appState.leads.map(l => ([
+        l.id || '',
+        l.full_name || '',
+        l.lead_status || 'CREATED',
+        l.quoted_price !== undefined && l.quoted_price !== null ? l.quoted_price : '',
+        l.base_price !== undefined && l.base_price !== null ? l.base_price : '',
+        formatAddonsSummary(l.add_ons),
+        l.include_pa ? (l.pa_sound_price || 0) : 0,
+        l.discount_amount || 0,
+        (l.discount_note || '').replace(/[\r\n]+/g, ' '),
+        (l.comments || '').replace(/[\r\n]+/g, ' '),
+        l.Priority || 'Medium',
+        l.band_setup || '',
+        l.updated_at || new Date().toISOString()
+      ]));
+      return { headers, rows };
+    }
+
+    function escapeCSVCell(val) {
+      const s = String(val === undefined || val === null ? '' : val);
+      if (/[",\n\r]/.test(s)) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    function downloadUpdatesLedgerCSV() {
+      const { headers, rows } = buildUpdatesLedgerRows();
+      const csvContent = '\uFEFF' + [
+        headers.map(escapeCSVCell).join(','),
+        ...rows.map(r => r.map(escapeCSVCell).join(','))
+      ].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `irajveer_live_leads_updates_${stamp}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded updated leads ledger CSV file.', 'success');
+    }
+
+    async function syncLeadUpdateToLedger(lead) {
+      if (!lead) return;
+      lead.updated_at = new Date().toISOString();
+      // Ensure lead is reflected in appState.leads
+      const existingIdx = appState.leads.findIndex(l => l.id === lead.id);
+      if (existingIdx !== -1) {
+        appState.leads[existingIdx] = lead;
+      }
+      saveState();
+      renderUpdatesLedgerTable();
+
+      const payload = {
+        id: lead.id,
+        full_name: lead.full_name,
+        lead_status: lead.lead_status,
+        quoted_price: lead.quoted_price !== undefined ? lead.quoted_price : '',
+        base_price: lead.base_price !== undefined ? lead.base_price : '',
+        add_ons_summary: formatAddonsSummary(lead.add_ons),
+        pa_sound_price: lead.include_pa ? (lead.pa_sound_price || 0) : 0,
+        discount_amount: lead.discount_amount || 0,
+        discount_note: lead.discount_note || '',
+        comments: lead.comments || '',
+        Priority: lead.Priority,
+        band_setup: lead.band_setup,
+        updated_at: lead.updated_at
+      };
+
+      const webhookUrl = (appState.appsScriptWebhook || '').trim();
+      if (webhookUrl && /^https?:\/\//i.test(webhookUrl)) {
+        try {
+          await fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {
+          console.warn('Apps Script webhook dispatch note:', err);
+        }
+      }
+    }
+
+    function startAutoSyncTimers() {
+      if (syncTimerHandle) clearInterval(syncTimerHandle);
+      if (countdownTimerHandle) clearInterval(countdownTimerHandle);
+
+      const interval = Number(appState.syncIntervalSec);
+      const countdownEl = document.getElementById('syncCountdown');
+
+      if (!interval || interval <= 0) {
+        if (countdownEl) countdownEl.textContent = 'Manual';
+        return;
+      }
+
+      remainingSeconds = interval;
+      if (countdownEl) countdownEl.textContent = `${remainingSeconds}s`;
+
+      countdownTimerHandle = setInterval(() => {
+        remainingSeconds--;
+        if (remainingSeconds <= 0) {
+          remainingSeconds = interval;
+          triggerFullGoogleSync(false);
+        }
+        if (countdownEl) countdownEl.textContent = `${remainingSeconds}s`;
+      }, 1000);
+    }
+
+    // =========================================================================
+    // 7. LEADS PIPELINE RENDERING (KANBAN + TABLE + ZERO-OVERLAP CARDS)
+    // =========================================================================
+    function getVisibleLeads() {
+      const search = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+      const fStatus = document.getElementById('filterStatus')?.value || 'ALL';
+      const fPriority = document.getElementById('filterPriority')?.value || 'ALL';
+      const fSetup = document.getElementById('filterSetup')?.value || 'ALL';
+
+      return appState.leads.filter(lead => {
+        if (!appState.showSampleLeads && lead.isSample) return false;
+        if (fStatus !== 'ALL' && lead.lead_status !== fStatus) return false;
+        if (fPriority !== 'ALL' && lead.Priority !== fPriority) return false;
+        if (fSetup !== 'ALL' && lead.band_setup !== fSetup) return false;
+
+        if (search) {
+          const hay = [
+            lead.full_name,
+            lead.phone_number,
+            lead.email,
+            lead.venue,
+            formatHumanLabel(lead.venue),
+            lead.band_setup,
+            formatHumanLabel(lead.band_setup),
+            lead.occasion,
+            formatHumanLabel(lead.occasion)
+          ].join(' ').toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function populateFilterDropdowns() {
+      const statusSel = document.getElementById('filterStatus');
+      const prioSel = document.getElementById('filterPriority');
+      const setupSel = document.getElementById('filterSetup');
+
+      const curStatus = statusSel.value;
+      const curPrio = prioSel.value;
+      const curSetup = setupSel.value;
+
+      statusSel.innerHTML = '<option value="ALL">All Statuses</option>' +
+        appState.dropdowns.status.map(s => `<option value="${s}">${formatHumanLabel(s)}</option>`).join('');
+      prioSel.innerHTML = '<option value="ALL">All Priorities</option>' +
+        appState.dropdowns.priority.map(p => `<option value="${p}">${p} Priority</option>`).join('');
+      setupSel.innerHTML = '<option value="ALL">All Band Setups</option>' +
+        appState.dropdowns.bandSetup.map(b => `<option value="${b}">${formatHumanLabel(b)}</option>`).join('');
+
+      if ([...statusSel.options].some(o => o.value === curStatus)) statusSel.value = curStatus;
+      if ([...prioSel.options].some(o => o.value === curPrio)) prioSel.value = curPrio;
+      if ([...setupSel.options].some(o => o.value === curSetup)) setupSel.value = curSetup;
+    }
+
+    function updateKPIStrip(visibleLeads) {
+      const liveCount = visibleLeads.filter(l => !l.isSample).length;
+      const quotedTotal = visibleLeads
+        .filter(l => l.lead_status !== 'LOST' && Number(l.quoted_price) > 0)
+        .reduce((acc, l) => acc + Number(l.quoted_price), 0);
+      const bookedLeads = visibleLeads.filter(l => l.lead_status === 'BOOKED');
+      const bookedTotal = bookedLeads.reduce((acc, l) => acc + (Number(l.quoted_price) || parseBudgetMidpoint(l.budget)), 0);
+      const highCount = visibleLeads.filter(l => l.Priority === 'High' && l.lead_status !== 'LOST').length;
+
+      document.getElementById('nav-lead-count').textContent = visibleLeads.length;
+      document.getElementById('kpi-total-leads').textContent = visibleLeads.length;
+      document.getElementById('kpi-live-badge').textContent = `${liveCount} Live`;
+      document.getElementById('kpi-quoted-value').textContent = formatINR(quotedTotal);
+      document.getElementById('kpi-booked-value').textContent = formatINR(bookedTotal);
+      document.getElementById('kpi-booked-count').textContent = `${bookedLeads.length} Shows`;
+      document.getElementById('kpi-high-priority').textContent = highCount;
+    }
+
+    function getPriorityBadgeHTML(priority) {
+      const p = String(priority || 'Medium');
+      if (p === 'High') {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">High</span>`;
+      }
+      if (p === 'Low') {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-slate-500/20 text-slate-300 border border-slate-500/30 shrink-0">Low</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">Medium</span>`;
+    }
+
+    function renderLeads() {
+      populateFilterDropdowns();
+      const leads = getVisibleLeads();
+      updateKPIStrip(leads);
+
+      if (appState.pipelineView === 'kanban') {
+        document.getElementById('kanbanBoardContainer').classList.remove('hidden');
+        document.getElementById('tableBoardContainer').classList.add('hidden');
+        renderKanbanBoard(leads);
+      } else {
+        document.getElementById('kanbanBoardContainer').classList.add('hidden');
+        document.getElementById('tableBoardContainer').classList.remove('hidden');
+        renderTableBoard(leads);
+      }
+    }
+
+    function renderKanbanBoard(leads) {
+      const board = document.getElementById('kanbanBoardContainer');
+      const statuses = appState.dropdowns.status;
+
+      const statusColors = {
+        CREATED: 'border-sky-500/40 text-sky-300',
+        CONTACTED: 'border-indigo-500/40 text-indigo-300',
+        QUOTE_SENT: 'border-amber-500/40 text-amber-300',
+        NEGOTIATION: 'border-purple-500/40 text-purple-300',
+        BOOKED: 'border-emerald-500/40 text-emerald-300',
+        LOST: 'border-rose-500/40 text-rose-300'
+      };
+
+      board.innerHTML = statuses.map(status => {
+        const colLeads = leads.filter(l => l.lead_status === status);
+        const colTotal = colLeads.reduce((sum, l) => sum + (Number(l.quoted_price) || parseBudgetMidpoint(l.budget)), 0);
+        const accent = statusColors[status] || 'border-gold-500/40 text-gold-300';
+
+        const cardsHtml = colLeads.length === 0
+          ? `<div class="border border-dashed border-obsidian-600 rounded-xl p-6 text-center text-xs text-slate-500">Drop lead here</div>`
+          : colLeads.map(lead => {
+              const cleanSetup = formatHumanLabel(lead.band_setup);
+              const cleanOccasion = formatHumanLabel(lead.occasion);
+              const cleanVenue = formatHumanLabel(lead.venue) || 'Venue TBD';
+              const cleanSchedule = formatHumanLabel(lead.schedule);
+              const cleanBudget = formatHumanLabel(lead.budget);
+              const hasQuote = Number(lead.quoted_price) > 0;
+
+              return `
+                <div draggable="true"
+                     ondragstart="handleDragStart(event, '${lead.id}')"
+                     ondragend="handleDragEnd(event)"
+                     class="kanban-card bg-obsidian-800 border border-obsidian-600/90 rounded-xl p-3.5 flex flex-col gap-2.5 cursor-grab active:cursor-grabbing">
+
+                  <!-- Row 1: Name + Source Badge + Priority Pill (Zero Overlap Flex) -->
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5">
+                        <h4 class="text-sm font-bold text-white truncate" title="${lead.full_name}">${lead.full_name}</h4>
+                        ${lead.isSample
+                          ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-mono bg-obsidian-700 text-slate-400 shrink-0">SAMPLE</span>'
+                          : '<span class="px-1.5 py-0.2 rounded text-[9px] font-mono bg-emerald-500/15 text-emerald-300 shrink-0">LIVE</span>'}
+                      </div>
+                      <div class="text-[11px] font-mono text-slate-400 truncate mt-0.5">${lead.phone_number || 'No Phone'}</div>
+                    </div>
+                    ${getPriorityBadgeHTML(lead.Priority)}
+                  </div>
+
+                  <!-- Row 2: Occasion, Venue & Schedule Metadata -->
+                  <div class="text-[11px] text-slate-300 space-y-1 bg-obsidian-900/75 p-2.5 rounded-lg border border-obsidian-700/80">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-slate-400 shrink-0">Occasion:</span>
+                      <span class="font-semibold text-slate-200 truncate text-right">${cleanOccasion}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-slate-400 shrink-0">Venue:</span>
+                      <span class="font-medium text-slate-300 truncate text-right">${cleanVenue}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-slate-400 shrink-0">Schedule:</span>
+                      <span class="text-slate-300 truncate text-right">${cleanSchedule}</span>
+                    </div>
+                  </div>
+
+                  <!-- Row 3: Band Setup Clean Title + Preserved Exact Sheet String (Req 2 & 12) -->
+                  <div class="bg-obsidian-900/90 border border-obsidian-700 rounded-lg p-2">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-gold-400">Band Setup</div>
+                    <div class="text-xs font-bold text-white mt-0.5 leading-snug">${cleanSetup}</div>
+                    <div class="text-[10px] font-mono text-slate-400 truncate mt-0.5" title="Exact sheet value: ${lead.band_setup}">
+                      Sheet: ${lead.band_setup}
+                    </div>
+                  </div>
+
+                  <!-- Row 4: Budget Pill & Quoted Price Pill (Separate Flex Items - Zero Overlap) -->
+                  <div class="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+                    <span class="px-2 py-1 rounded-md bg-obsidian-900 border border-obsidian-600 text-[10px] font-mono text-slate-300">
+                      Est: ${cleanBudget}
+                    </span>
+                    ${hasQuote
+                      ? `<span class="px-2 py-1 rounded-md bg-gold-500/15 border border-gold-500/40 text-[11px] font-mono font-bold text-gold-300">Quote: ${formatINR(lead.quoted_price)}</span>`
+                      : `<button onclick="openLeadFormModal('${lead.id}')" class="px-2 py-1 rounded-md bg-obsidian-700 hover:bg-obsidian-600 text-[10px] font-semibold text-gold-300 transition">+ Set Quote</button>`}
+                  </div>
+
+                  <!-- Optional Billing Tags: PA Sound / Extra Musicians / Special Offer -->
+                  ${(lead.include_pa && Number(lead.pa_sound_price) > 0) || (Array.isArray(lead.add_ons) && lead.add_ons.length > 0) || Number(lead.discount_amount) > 0 ? `
+                    <div class="flex flex-wrap gap-1 pt-0.5">
+                      ${lead.include_pa && Number(lead.pa_sound_price) > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-[9px] font-mono text-sky-300">+PA Sound ${formatINR(lead.pa_sound_price)}</span>` : ''}
+                      ${Array.isArray(lead.add_ons) && lead.add_ons.length > 0 ? `<span class="px-1.5 py-0.5 rounded bg-purple-500/15 border border-purple-500/30 text-[9px] font-mono text-purple-300">+${lead.add_ons.length} Extra Musician${lead.add_ons.length > 1 ? 's' : ''}</span>` : ''}
+                      ${Number(lead.discount_amount) > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[9px] font-mono text-emerald-300">Offer -${formatINR(lead.discount_amount)}</span>` : ''}
+                    </div>
+                  ` : ''}
+
+                  ${lead.comments ? `<div class="text-[11px] text-slate-400 italic line-clamp-2 border-l-2 border-gold-500/40 pl-2">${lead.comments}</div>` : ''}
+
+                  <!-- Row 5: Action Bar (Edit, PDF Quote, WhatsApp, Delete) -->
+                  <div class="grid grid-cols-4 gap-1.5 pt-2 border-t border-obsidian-700/80">
+                    <button onclick="openLeadFormModal('${lead.id}')" class="py-1.5 px-2 rounded-lg bg-obsidian-700 hover:bg-obsidian-600 text-[11px] font-semibold text-slate-200 text-center transition" title="Edit Lead & Quoted Price">
+                      Edit
+                    </button>
+                    <button onclick="openQuoteModal('${lead.id}')" class="py-1.5 px-2 rounded-lg bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/30 text-[11px] font-bold text-gold-300 text-center transition" title="Generate PDF Quotation">
+                      Quote
+                    </button>
+                    <button onclick="requestWhatsappModal('${lead.id}')" class="py-1.5 px-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-[11px] font-bold text-emerald-300 text-center transition" title="WhatsApp Outreach (PIN Required)">
+                      WA
+                    </button>
+                    <button onclick="requestDeleteLead('${lead.id}')" class="py-1.5 px-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 border border-rose-500/25 text-[11px] font-semibold text-rose-300 text-center transition" title="Delete Lead (PIN Required)">
+                      Del
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+        return `
+          <div class="kanban-col bg-obsidian-850 border border-obsidian-600/80 rounded-2xl p-3 flex flex-col gap-3"
+               ondragover="handleDragOver(event)"
+               ondragleave="handleDragLeave(event)"
+               ondrop="handleDrop(event, '${status}')">
+            <div class="flex items-center justify-between gap-2 px-1 pt-0.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2.5 py-0.5 rounded-lg border text-[11px] font-extrabold tracking-wide uppercase ${accent}">
+                  ${formatHumanLabel(status)}
+                </span>
+                <span class="text-xs font-mono font-bold text-slate-400">${colLeads.length}</span>
+              </div>
+              <span class="text-[11px] font-mono text-slate-400">${formatINR(colTotal)}</span>
+            </div>
+            <div class="flex flex-col gap-3 min-h-[120px]">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTableBoard(leads) {
+      const tbody = document.getElementById('leadsTableBody');
+      if (leads.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-500 text-xs">No leads match current filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = leads.map(lead => {
+        const statusOpts = appState.dropdowns.status.map(s =>
+          `<option value="${s}" ${lead.lead_status === s ? 'selected' : ''}>${formatHumanLabel(s)}</option>`
+        ).join('');
+
+        return `
+          <tr class="hover:bg-obsidian-850/80 transition">
+            <td class="py-3.5 px-4 align-top">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white">${lead.full_name}</span>
+                ${lead.isSample
+                  ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-mono bg-obsidian-700 text-slate-400">SAMPLE</span>'
+                  : '<span class="px-1.5 py-0.2 rounded text-[9px] font-mono bg-emerald-500/15 text-emerald-300">LIVE</span>'}
+              </div>
+              <div class="text-xs font-mono text-slate-400 mt-0.5">${lead.phone_number}</div>
+              <div class="text-[11px] text-slate-500">${lead.email || ''}</div>
+            </td>
+            <td class="py-3.5 px-4 align-top">
+              <div class="font-semibold text-slate-200">${formatHumanLabel(lead.occasion)}</div>
+              <div class="text-xs text-slate-400 mt-0.5">${formatHumanLabel(lead.venue)} • ${formatHumanLabel(lead.schedule)}</div>
+            </td>
+            <td class="py-3.5 px-4 align-top">
+              <div class="font-bold text-gold-300">${formatHumanLabel(lead.band_setup)}</div>
+              <div class="text-[10px] font-mono text-slate-400 mt-0.5">Sheet: ${lead.band_setup}</div>
+            </td>
+            <td class="py-3.5 px-4 align-top font-mono">
+              <div class="text-xs text-slate-400">Est: ${formatHumanLabel(lead.budget)}</div>
+              <div class="mt-1 flex items-center gap-1">
+                <span class="text-gold-400 text-xs">₹</span>
+                <input type="number" value="${lead.quoted_price || ''}" placeholder="Quote ₹"
+                       onchange="quickUpdateLeadField('${lead.id}', 'quoted_price', this.value)"
+                       class="w-24 px-2 py-1 bg-obsidian-900 border border-obsidian-600 rounded-lg text-xs text-gold-300 focus:outline-none focus:border-gold-500" />
+              </div>
+            </td>
+            <td class="py-3.5 px-4 align-top space-y-1.5">
+              <select onchange="quickUpdateLeadField('${lead.id}', 'lead_status', this.value)" class="px-2.5 py-1 bg-obsidian-900 border border-obsidian-600 rounded-lg text-xs font-semibold text-white">
+                ${statusOpts}
+              </select>
+              <div>${getPriorityBadgeHTML(lead.Priority)}</div>
+            </td>
+            <td class="py-3.5 px-4 align-top text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="openLeadFormModal('${lead.id}')" class="px-2.5 py-1.5 rounded-lg bg-obsidian-700 hover:bg-obsidian-600 text-xs font-semibold text-slate-200">Edit</button>
+                <button onclick="openQuoteModal('${lead.id}')" class="px-2.5 py-1.5 rounded-lg bg-gold-500/20 hover:bg-gold-500/30 text-xs font-bold text-gold-300">PDF</button>
+                <button onclick="requestWhatsappModal('${lead.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-xs font-bold text-emerald-300">WA</button>
+                <button onclick="requestDeleteLead('${lead.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-xs font-semibold text-rose-300">Del</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Drag & Drop Handlers
+    let draggedLeadId = null;
+    function handleDragStart(e, id) {
+      draggedLeadId = id;
+      e.currentTarget.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    }
+    function handleDragEnd(e) {
+      e.currentTarget.classList.remove('dragging');
+      document.querySelectorAll('.kanban-col').forEach(c => c.classList.remove('drop-target-active'));
+    }
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drop-target-active');
+    }
+    function handleDragLeave(e) {
+      e.currentTarget.classList.remove('drop-target-active');
+    }
+    function handleDrop(e, newStatus) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drop-target-active');
+      if (!draggedLeadId) return;
+      quickUpdateLeadField(draggedLeadId, 'lead_status', newStatus);
+      draggedLeadId = null;
+    }
+
+    function quickUpdateLeadField(leadId, field, value) {
+      const lead = appState.leads.find(l => l.id === leadId);
+      if (!lead) return;
+      if (field === 'quoted_price') {
+        const cleaned = String(value).replace(/[^0-9.]/g, '');
+        lead.quoted_price = cleaned === '' ? '' : Number(cleaned);
+      } else {
+        lead[field] = value;
+      }
+      syncLeadUpdateToLedger(lead);
+      renderLeads();
+      showToast(`Updated ${lead.full_name} (${formatHumanLabel(field)}) & synced ledger.`, 'success');
+    }
+
+    function setPipelineView(mode) {
+      appState.pipelineView = mode;
+      saveState();
+      document.getElementById('view-btn-kanban').className = mode === 'kanban'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-obsidian-700 text-gold-400'
+        : 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+      document.getElementById('view-btn-table').className = mode === 'table'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-obsidian-700 text-gold-400'
+        : 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+      renderLeads();
+    }
+
+    function toggleSampleLeadsHandler() {
+      appState.showSampleLeads = document.getElementById('toggleSampleLeads').checked;
+      saveState();
+      renderLeads();
+      if (!document.getElementById('view-reports').classList.contains('hidden')) {
+        renderReportsCharts();
+      }
+    }
+
+    // =========================================================================
+    // 8. ADD / EDIT / DELETE LEAD, BILLING BUILDER & CSV IMPORT
+    // =========================================================================
+    const EXTRA_MUSICIAN_PRESETS = [
+      'Extra Punjabi Dhol Player',
+      'Female Backing Vocalist',
+      'Tabla Player',
+      'Solo Violinist',
+      'Saxophone Artist',
+      'Percussionist / Octapad',
+      'Cajon Player',
+      'Dedicated Show Camera Man'
+    ];
+
+    function populateLeadFormSelects() {
+      const fill = (elId, arr) => {
+        const el = document.getElementById(elId);
+        el.innerHTML = arr.map(v => `<option value="${v}">${formatHumanLabel(v)}${v.includes('_') ? ` (${v})` : ''}</option>`).join('');
+      };
+      fill('fieldOccasion', appState.dropdowns.occasion);
+      fill('fieldBandSetup', appState.dropdowns.bandSetup);
+      fill('fieldBudget', appState.dropdowns.budget);
+      fill('fieldStatus', appState.dropdowns.status);
+      fill('fieldPriority', appState.dropdowns.priority);
+    }
+
+    function applySetupTierToBilling(tier) {
+      const selectedSetupName = document.getElementById('fieldBandSetup').value;
+      const setup = appState.setups.find(s => s.name.toLowerCase() === String(selectedSetupName).toLowerCase()) || appState.setups[1];
+      let price = setup.standardPrice;
+      if (tier === 'floor') price = setup.floorPrice;
+      if (tier === 'peak') price = setup.peakPrice;
+      document.getElementById('fieldBasePrice').value = price;
+      recalculateBillingSummary();
+      showToast(`Applied ${setup.name} (${toTitleCase(tier)}: ${formatINR(price)})`, 'info');
+    }
+
+    function togglePASoundInputs() {
+      const checked = document.getElementById('fieldIncludePA').checked;
+      const box = document.getElementById('paSoundFieldsContainer');
+      const tag = document.getElementById('paStatusTag');
+      if (checked) {
+        box.classList.remove('hidden');
+        tag.textContent = 'PA Included';
+        tag.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-sky-500/20 text-sky-300 border border-sky-500/40';
+        if (!document.getElementById('fieldPAPrice').value) {
+          document.getElementById('fieldPAPrice').value = 25000;
+        }
+        if (!document.getElementById('fieldPANote').value) {
+          document.getElementById('fieldPANote').value = 'Line Array PA + Stage Monitors + Sound Engineer';
+        }
+      } else {
+        box.classList.add('hidden');
+        tag.textContent = 'Organizer Sound';
+        tag.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-obsidian-900 text-slate-400';
+      }
+      recalculateBillingSummary();
+    }
+
+    function addBillingAddonRow(addon = { name: '', qty: 1, price: 5000 }) {
+      const list = document.getElementById('billingAddonsList');
+      const rowId = `addon_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const presetOptions = EXTRA_MUSICIAN_PRESETS.map(p => `<option value="${p}"></option>`).join('');
+
+      const row = document.createElement('div');
+      row.id = rowId;
+      row.className = 'addon-item-row grid grid-cols-12 gap-2 items-center bg-obsidian-900 p-2 rounded-lg border border-obsidian-700';
+      row.innerHTML = `
+        <div class="col-span-12 sm:col-span-6">
+          <input type="text" list="datalist_${rowId}" value="${addon.name || ''}" placeholder="Musician / Extra (e.g. Extra Dhol)"
+                 oninput="recalculateBillingSummary()"
+                 class="addon-name w-full px-2.5 py-1.5 bg-obsidian-800 border border-obsidian-600 rounded-lg text-xs text-white focus:outline-none focus:border-gold-500" />
+          <datalist id="datalist_${rowId}">${presetOptions}</datalist>
+        </div>
+        <div class="col-span-4 sm:col-span-2">
+          <input type="number" min="1" max="20" value="${addon.qty || 1}" title="Quantity"
+                 oninput="recalculateBillingSummary()"
+                 class="addon-qty w-full px-2 py-1.5 bg-obsidian-800 border border-obsidian-600 rounded-lg text-xs font-mono text-center text-slate-200 focus:outline-none focus:border-gold-500" />
+        </div>
+        <div class="col-span-6 sm:col-span-3 relative">
+          <span class="absolute left-2 top-1/2 -translate-y-1/2 font-mono text-[11px] text-gold-400">₹</span>
+          <input type="number" min="0" step="500" value="${addon.price !== undefined ? addon.price : 5000}" placeholder="Price"
+                 oninput="recalculateBillingSummary()"
+                 class="addon-price w-full pl-5 pr-2 py-1.5 bg-obsidian-800 border border-obsidian-600 rounded-lg text-xs font-mono text-gold-300 text-right focus:outline-none focus:border-gold-500" />
+        </div>
+        <div class="col-span-2 sm:col-span-1 text-right">
+          <button type="button" onclick="document.getElementById('${rowId}').remove(); recalculateBillingSummary();"
+                  class="px-2 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-bold" title="Remove Item">✕</button>
+        </div>
+      `;
+      list.appendChild(row);
+      recalculateBillingSummary();
+    }
+
+    function collectBillingAddonsFromDOM() {
+      const rows = document.querySelectorAll('#billingAddonsList .addon-item-row');
+      const items = [];
+      rows.forEach(r => {
+        const name = r.querySelector('.addon-name')?.value.trim();
+        const qty = Math.max(1, Number(r.querySelector('.addon-qty')?.value) || 1);
+        const price = Math.max(0, Number(r.querySelector('.addon-price')?.value) || 0);
+        if (name || price > 0) {
+          items.push({ name: name || 'Additional Musician', qty, price });
+        }
+      });
+      return items;
+    }
+
+    function recalculateBillingSummary() {
+      const basePrice = Math.max(0, Number(document.getElementById('fieldBasePrice').value) || 0);
+      const includePA = document.getElementById('fieldIncludePA').checked;
+      const paPrice = includePA ? Math.max(0, Number(document.getElementById('fieldPAPrice').value) || 0) : 0;
+
+      const addOns = collectBillingAddonsFromDOM();
+      const addOnsTotal = addOns.reduce((sum, item) => sum + (item.qty * item.price), 0);
+
+      const grossSubtotal = basePrice + paPrice + addOnsTotal;
+
+      const discountType = document.getElementById('fieldDiscountType').value;
+      const discountVal = Math.max(0, Number(document.getElementById('fieldDiscountValue').value) || 0);
+      let discountAmount = 0;
+      if (discountType === 'percent') {
+        discountAmount = Math.round((grossSubtotal * Math.min(discountVal, 100)) / 100);
+      } else {
+        discountAmount = Math.min(discountVal, grossSubtotal);
+      }
+
+      const netQuoted = Math.max(0, grossSubtotal - discountAmount);
+
+      document.getElementById('sumBasePrice').textContent = formatINR(basePrice);
+
+      const paRow = document.getElementById('sumPARow');
+      if (includePA && paPrice > 0) {
+        paRow.classList.remove('hidden');
+        document.getElementById('sumPAPrice').textContent = formatINR(paPrice);
+      } else {
+        paRow.classList.add('hidden');
+      }
+
+      const addonsRow = document.getElementById('sumAddonsRow');
+      if (addOnsTotal > 0) {
+        addonsRow.classList.remove('hidden');
+        document.getElementById('sumAddonsPrice').textContent = formatINR(addOnsTotal);
+      } else {
+        addonsRow.classList.add('hidden');
+      }
+
+      document.getElementById('sumGrossSubtotal').textContent = formatINR(grossSubtotal);
+
+      const discRow = document.getElementById('sumDiscountRow');
+      if (discountAmount > 0) {
+        discRow.classList.remove('hidden');
+        const note = document.getElementById('fieldDiscountNote').value.trim();
+        document.getElementById('sumDiscountLabel').textContent = note
+          ? `Special Offer (${note}${discountType === 'percent' ? ` - ${discountVal}%` : ''}):`
+          : `Special Offer / Discount${discountType === 'percent' ? ` (${discountVal}%)` : ''}:`;
+        document.getElementById('sumDiscountAmount').textContent = `- ${formatINR(discountAmount)}`;
+      } else {
+        discRow.classList.add('hidden');
+      }
+
+      if (grossSubtotal > 0 || discountAmount > 0) {
+        document.getElementById('fieldQuotedPrice').value = netQuoted;
+      }
+
+      return { basePrice, includePA, paPrice, addOns, addOnsTotal, grossSubtotal, discountType, discountVal, discountAmount, netQuoted };
+    }
+
+    function openAddLeadModal() {
+      populateLeadFormSelects();
+      document.getElementById('leadModalTitle').textContent = 'Add New Client Inquiry';
+      document.getElementById('editLeadId').value = '';
+      document.getElementById('leadForm').reset();
+      document.getElementById('fieldStatus').value = 'CREATED';
+      document.getElementById('fieldPriority').value = 'Medium';
+      document.getElementById('fieldBasePrice').value = '';
+      document.getElementById('fieldIncludePA').checked = false;
+      document.getElementById('fieldPAPrice').value = '';
+      document.getElementById('fieldPANote').value = '';
+      document.getElementById('billingAddonsList').innerHTML = '';
+      document.getElementById('fieldDiscountNote').value = '';
+      document.getElementById('fieldDiscountType').value = 'flat';
+      document.getElementById('fieldDiscountValue').value = '';
+      document.getElementById('fieldQuotedPrice').value = '';
+      togglePASoundInputs();
+      document.getElementById('leadFormModal').classList.remove('hidden');
+    }
+
+    function openLeadFormModal(leadId) {
+      const lead = appState.leads.find(l => l.id === leadId);
+      if (!lead) return;
+      populateLeadFormSelects();
+      document.getElementById('leadModalTitle').textContent = `Edit Lead & Billing — ${lead.full_name}`;
+      document.getElementById('editLeadId').value = lead.id;
+      document.getElementById('fieldFullName').value = lead.full_name;
+      document.getElementById('fieldPhone').value = lead.phone_number;
+      document.getElementById('fieldEmail').value = lead.email || '';
+      document.getElementById('fieldVenue').value = lead.venue || '';
+
+      const ensureOption = (selId, val) => {
+        const sel = document.getElementById(selId);
+        if (val && ![...sel.options].some(o => o.value === val)) {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = `${formatHumanLabel(val)} (${val})`;
+          sel.appendChild(opt);
+        }
+        sel.value = val;
+      };
+
+      ensureOption('fieldOccasion', lead.occasion);
+      document.getElementById('fieldSchedule').value = lead.schedule || '';
+      ensureOption('fieldBandSetup', lead.band_setup);
+      ensureOption('fieldBudget', lead.budget);
+      ensureOption('fieldStatus', lead.lead_status);
+      ensureOption('fieldPriority', lead.Priority);
+
+      // Hydrate Billing Builder fields
+      const inferredBase = lead.base_price !== undefined && lead.base_price !== ''
+        ? lead.base_price
+        : (Number(lead.quoted_price) > 0 ? Number(lead.quoted_price) : '');
+      document.getElementById('fieldBasePrice').value = inferredBase;
+      document.getElementById('fieldIncludePA').checked = Boolean(lead.include_pa);
+      document.getElementById('fieldPAPrice').value = lead.pa_sound_price || '';
+      document.getElementById('fieldPANote').value = lead.pa_sound_note || '';
+
+      const addonsList = document.getElementById('billingAddonsList');
+      addonsList.innerHTML = '';
+      (lead.add_ons || []).forEach(a => addBillingAddonRow(a));
+
+      document.getElementById('fieldDiscountNote').value = lead.discount_note || '';
+      document.getElementById('fieldDiscountType').value = lead.discount_type || 'flat';
+      document.getElementById('fieldDiscountValue').value = lead.discount_value || lead.discount_amount || '';
+
+      togglePASoundInputs();
+      if (Number(lead.quoted_price) > 0 && !inferredBase) {
+        document.getElementById('fieldQuotedPrice').value = lead.quoted_price;
+      }
+
+      document.getElementById('fieldComments').value = lead.comments || '';
+      document.getElementById('leadFormModal').classList.remove('hidden');
+    }
+
+    function closeLeadFormModal() {
+      document.getElementById('leadFormModal').classList.add('hidden');
+    }
+
+    function saveLeadForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('editLeadId').value;
+      const rawName = document.getElementById('fieldFullName').value;
+      const email = document.getElementById('fieldEmail').value.trim();
+      const cleanName = sanitizeLeadName(rawName, email, id);
+
+      const billing = recalculateBillingSummary();
+      const finalQuotedInput = document.getElementById('fieldQuotedPrice').value;
+      const finalQuoted = finalQuotedInput !== '' ? Number(finalQuotedInput) : '';
+
+      const payload = {
+        full_name: cleanName,
+        raw_full_name: rawName,
+        phone_number: document.getElementById('fieldPhone').value.trim(),
+        email,
+        venue: document.getElementById('fieldVenue').value.trim(),
+        occasion: document.getElementById('fieldOccasion').value,
+        schedule: document.getElementById('fieldSchedule').value,
+        band_setup: document.getElementById('fieldBandSetup').value,
+        budget: document.getElementById('fieldBudget').value,
+        lead_status: document.getElementById('fieldStatus').value,
+        Priority: document.getElementById('fieldPriority').value,
+        base_price: document.getElementById('fieldBasePrice').value !== '' ? billing.basePrice : '',
+        include_pa: billing.includePA,
+        pa_sound_price: billing.paPrice,
+        pa_sound_note: document.getElementById('fieldPANote').value.trim(),
+        add_ons: billing.addOns,
+        discount_type: billing.discountType,
+        discount_value: billing.discountVal,
+        discount_amount: billing.discountAmount,
+        discount_note: document.getElementById('fieldDiscountNote').value.trim(),
+        quoted_price: finalQuoted,
+        comments: document.getElementById('fieldComments').value.trim()
+      };
+
+      if (id) {
+        const idx = appState.leads.findIndex(l => l.id === id);
+        if (idx !== -1) {
+          appState.leads[idx] = { ...appState.leads[idx], ...payload };
+          syncLeadUpdateToLedger(appState.leads[idx]);
+          showToast(`Saved changes & itemized billing for ${cleanName}.`, 'success');
+        }
+      } else {
+        const newLead = {
+          id: `l:${Date.now()}`,
+          created_time: new Date().toISOString(),
+          platform: 'crm',
+          isSample: false,
+          ...payload
+        };
+        appState.leads.unshift(newLead);
+        syncLeadUpdateToLedger(newLead);
+        showToast(`Created new lead ${cleanName} & added to sync ledger.`, 'success');
+      }
+
+      closeLeadFormModal();
+      renderLeads();
+    }
+
+    function requestDeleteLead(leadId) {
+      const lead = appState.leads.find(l => l.id === leadId);
+      if (!lead) return;
+      requirePassword(`Delete lead "${lead.full_name}"`, () => {
+        appState.leads = appState.leads.filter(l => l.id !== leadId);
+        saveState();
+        renderLeads();
+        renderUpdatesLedgerTable();
+        showToast(`Deleted lead "${lead.full_name}".`, 'info');
+      });
+    }
+
+    function handleCSVUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const rows = parseDelimitedText(e.target.result);
+        let imported = 0;
+        rows.forEach(r => {
+          if (!r.id && !r.full_name && !r.phone_number) return;
+          const mapped = mapSheetRowToLead(r, false);
+          const idx = appState.leads.findIndex(l => l.id === mapped.id);
+          if (idx === -1) {
+            appState.leads.unshift(mapped);
+            imported++;
+          } else {
+            appState.leads[idx] = { ...appState.leads[idx], ...mapped };
+            imported++;
+          }
+        });
+        saveState();
+        renderLeads();
+        showToast(`Imported & UTF-8/NFKC sanitized ${imported} leads from ${file.name}.`, 'success');
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    // =========================================================================
+    // 9. BAND SETUPS, COMMERCIAL RATE CARD & INTERNAL MUSICIAN COSTING (Req 6, 14)
+    // =========================================================================
+    function calculateSetupOopCost(setup) {
+      return (setup.assignedRoles || []).reduce((sum, roleId) => {
+        const role = appState.musicianRates.find(r => r.id === roleId);
+        return sum + (role ? Number(role.rate) : 0);
+      }, 0);
+    }
+
+    function renderSetupsAndCosting() {
+      const grid = document.getElementById('setupsGridContainer');
+      grid.innerHTML = appState.setups.map(setup => {
+        return `
+          <div class="bg-obsidian-800 border border-obsidian-600/90 hover:border-gold-500/40 rounded-2xl p-5 flex flex-col justify-between gap-4 transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold-500/15 text-gold-400 border border-gold-500/30">
+                  ${setup.badge}
+                </span>
+                <span class="text-xs font-mono font-bold text-slate-400">${setup.membersCount} Members</span>
+              </div>
+              <h3 class="text-base font-extrabold text-white leading-snug">${setup.name}</h3>
+
+              <!-- Lineup Pills -->
+              <div class="mt-3 space-y-1.5 bg-obsidian-900/80 p-3 rounded-xl border border-obsidian-700">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Performance Lineup</div>
+                <ul class="space-y-1 text-xs text-slate-200">
+                  ${setup.lineupDisplay.map(m => `<li class="flex items-center gap-2"><span class="text-gold-400">♪</span><span>${m}</span></li>`).join('')}
+                </ul>
+              </div>
+            </div>
+
+            <!-- Commercial Tiers (No Internal Musician Costs Shown Here!) -->
+            <div class="space-y-2 pt-2 border-t border-obsidian-700">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Floor Rate</span>
+                <span class="font-mono font-bold text-slate-200">${formatINR(setup.floorPrice)}</span>
+              </div>
+              <div class="flex items-center justify-between text-xs bg-gold-500/10 px-2.5 py-1.5 rounded-lg border border-gold-500/30">
+                <span class="font-bold text-gold-300">Standard Quote</span>
+                <span class="font-mono font-extrabold text-gold-400">${formatINR(setup.standardPrice)}</span>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Peak / Destination</span>
+                <span class="font-mono font-bold text-slate-200">${formatINR(setup.peakPrice)}</span>
+              </div>
+
+              <button onclick="requestEditSetupPricing('${setup.id}')" class="w-full mt-2 py-2 rounded-xl bg-obsidian-700 hover:bg-obsidian-600 text-xs font-semibold text-slate-200 transition">
+                Edit Commercial Tiers (PIN)
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Confidential Musician Costing Section if Unlocked
+      const costingSec = document.getElementById('internalCostingSection');
+      const toggleBtn = document.getElementById('toggleInternalCostingBtn');
+      if (appState.internalCostingUnlocked) {
+        costingSec.classList.remove('hidden');
+        toggleBtn.textContent = 'Internal Costing Unlocked';
+        renderMusicianRatesAndMargins();
+      } else {
+        costingSec.classList.add('hidden');
+        toggleBtn.textContent = 'Unlock Internal Musician Costing';
+      }
+    }
+
+    function toggleCostingPanelVisibility() {
+      if (appState.internalCostingUnlocked) {
+        lockInternalCosting();
+        return;
+      }
+      requirePassword('Unlock Internal Musician Payouts & Margin Calculator', () => {
+        appState.internalCostingUnlocked = true;
+        renderSetupsAndCosting();
+        showToast('Internal Musician Costing unlocked.', 'info');
+      });
+    }
+
+    function lockInternalCosting() {
+      appState.internalCostingUnlocked = false;
+      renderSetupsAndCosting();
+    }
+
+    function requestEditSetupPricing(setupId) {
+      const setup = appState.setups.find(s => s.id === setupId);
+      if (!setup) return;
+      requirePassword(`Edit commercial pricing for "${setup.name}"`, () => {
+        // Inline prompt replacement using a clean custom prompt inside the card or unlocking costing
+        appState.internalCostingUnlocked = true;
+        renderSetupsAndCosting();
+        showToast(`Unlocked "${setup.name}" commercial & costing editor below.`, 'success');
+        document.getElementById('internalCostingSection').scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+
+    function renderMusicianRatesAndMargins() {
+      const ratesContainer = document.getElementById('musicianRatesList');
+      ratesContainer.innerHTML = appState.musicianRates.map(role => `
+        <div class="flex items-center justify-between gap-2 bg-obsidian-800 px-3 py-2 rounded-lg border border-obsidian-700">
+          <span class="text-xs font-medium text-slate-200 truncate">${role.name}</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-xs font-mono text-slate-400">₹</span>
+            <input type="number" step="500" min="0" value="${role.rate}"
+                   onchange="updateMusicianRate('${role.id}', this.value)"
+                   class="w-24 px-2 py-1 bg-obsidian-900 border border-obsidian-600 rounded text-xs font-mono text-gold-300 text-right focus:outline-none focus:border-gold-500" />
+          </div>
+        </div>
+      `).join('');
+
+      const matrixContainer = document.getElementById('setupMarginMatrix');
+      matrixContainer.innerHTML = appState.setups.map(setup => {
+        const oop = calculateSetupOopCost(setup);
+        const stdProfit = setup.standardPrice - oop;
+        const stdMargin = setup.standardPrice > 0 ? Math.round((stdProfit / setup.standardPrice) * 100) : 0;
+
+        const roleChips = appState.musicianRates.map(role => {
+          const active = (setup.assignedRoles || []).includes(role.id);
+          return `
+            <button onclick="toggleRoleInSetup('${setup.id}', '${role.id}')"
+                    class="px-2 py-1 rounded text-[10px] font-semibold border transition ${
+                      active
+                        ? 'bg-gold-500/20 border-gold-500/50 text-gold-300'
+                        : 'bg-obsidian-800 border-obsidian-700 text-slate-500 hover:text-slate-300'
+                    }">
+              ${role.name.split('(')[0].trim()} (${formatINR(role.rate)})
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-obsidian-800 border border-obsidian-700 rounded-xl p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-sm text-white">${setup.name}</div>
+              <div class="flex items-center gap-3 text-xs font-mono">
+                <span class="text-rose-300">OOP Cost: <strong>${formatINR(oop)}</strong></span>
+                <span class="text-emerald-400">Std Profit: <strong>${formatINR(stdProfit)} (${stdMargin}%)</strong></span>
+              </div>
+            </div>
+
+            <!-- Editable Commercial Prices -->
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div>
+                <label class="text-[10px] text-slate-400 block">Floor Price (₹)</label>
+                <input type="number" step="1000" value="${setup.floorPrice}" onchange="updateSetupPriceField('${setup.id}', 'floorPrice', this.value)"
+                       class="w-full mt-0.5 px-2 py-1 bg-obsidian-900 border border-obsidian-600 rounded font-mono text-slate-200" />
+              </div>
+              <div>
+                <label class="text-[10px] text-gold-400 block">Standard Price (₹)</label>
+                <input type="number" step="1000" value="${setup.standardPrice}" onchange="updateSetupPriceField('${setup.id}', 'standardPrice', this.value)"
+                       class="w-full mt-0.5 px-2 py-1 bg-obsidian-900 border border-gold-500/40 rounded font-mono text-gold-300" />
+              </div>
+              <div>
+                <label class="text-[10px] text-slate-400 block">Peak Price (₹)</label>
+                <input type="number" step="1000" value="${setup.peakPrice}" onchange="updateSetupPriceField('${setup.id}', 'peakPrice', this.value)"
+                       class="w-full mt-0.5 px-2 py-1 bg-obsidian-900 border border-obsidian-600 rounded font-mono text-slate-200" />
+              </div>
+            </div>
+
+            <!-- Toggle Assigned Musician Roles -->
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Active Musicians & Logistics in Setup (Click to Toggle)</div>
+              <div class="flex flex-wrap gap-1.5">${roleChips}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateMusicianRate(roleId, newRate) {
+      const role = appState.musicianRates.find(r => r.id === roleId);
+      if (!role) return;
+      role.rate = Number(newRate) || 0;
+      saveState();
+      renderMusicianRatesAndMargins();
+      showToast(`Updated ${role.name} payout to ${formatINR(role.rate)}.`, 'success');
+    }
+
+    function updateSetupPriceField(setupId, field, newVal) {
+      const setup = appState.setups.find(s => s.id === setupId);
+      if (!setup) return;
+      setup[field] = Number(newVal) || 0;
+      saveState();
+      renderSetupsAndCosting();
+      showToast(`Updated ${setup.name} commercial rate.`, 'success');
+    }
+
+    function toggleRoleInSetup(setupId, roleId) {
+      const setup = appState.setups.find(s => s.id === setupId);
+      if (!setup) return;
+      const idx = setup.assignedRoles.indexOf(roleId);
+      if (idx === -1) setup.assignedRoles.push(roleId);
+      else setup.assignedRoles.splice(idx, 1);
+      saveState();
+      renderMusicianRatesAndMargins();
+    }
+
+    function addNewMusicianRolePrompt() {
+      const name = document.getElementById('newRoleInlineName')?.value;
+      // Add a clean inline row directly at the top of musicianRatesList
+      const container = document.getElementById('musicianRatesList');
+      if (document.getElementById('newMusicianCreatorRow')) return;
+      const row = document.createElement('div');
+      row.id = 'newMusicianCreatorRow';
+      row.className = 'flex items-center gap-2 bg-obsidian-950 p-2 rounded-lg border border-gold-500/50 mb-2';
+      row.innerHTML = `
+        <input type="text" id="newRoleNameInput" placeholder="Role (e.g. Flute / Sax)" class="flex-1 px-2 py-1 bg-obsidian-900 border border-obsidian-600 rounded text-xs text-white" />
+        <input type="number" id="newRoleRateInput" placeholder="₹ Rate" value="5000" class="w-20 px-2 py-1 bg-obsidian-900 border border-obsidian-600 rounded text-xs font-mono text-gold-300" />
+        <button onclick="commitNewMusicianRole()" class="px-2.5 py-1 rounded bg-gold-500 text-obsidian-950 font-bold text-xs">Add</button>
+      `;
+      container.prepend(row);
+    }
+
+    function commitNewMusicianRole() {
+      const name = document.getElementById('newRoleNameInput')?.value.trim();
+      const rate = Number(document.getElementById('newRoleRateInput')?.value) || 0;
+      if (!name) return;
+      appState.musicianRates.push({ id: `role_${Date.now()}`, name, rate });
+      saveState();
+      renderMusicianRatesAndMargins();
+      showToast(`Added musician role "${name}".`, 'success');
+    }
+
+    // =========================================================================
+    // 10. WHATSAPP OUTREACH WITH PASSWORD CONFIRMATION (Req 5 & 8)
+    // =========================================================================
+    function requestWhatsappModal(leadId) {
+      const lead = appState.leads.find(l => l.id === leadId);
+      if (!lead) return;
+      requirePassword(`Authorize WhatsApp outreach to ${lead.full_name}`, () => {
+        activeWhatsappLeadId = leadId;
+        document.getElementById('waClientName').textContent = lead.full_name;
+        document.getElementById('waClientPhone').textContent = lead.phone_number || 'Not provided';
+        document.getElementById('waTemplateSelect').value = 'intro';
+        applyWhatsappTemplate();
+        document.getElementById('whatsappModal').classList.remove('hidden');
+      });
+    }
+
+    function closeWhatsappModal() {
+      document.getElementById('whatsappModal').classList.add('hidden');
+      activeWhatsappLeadId = null;
+    }
+
+    function applyWhatsappTemplate() {
+      const lead = appState.leads.find(l => l.id === activeWhatsappLeadId);
+      if (!lead) return;
+      const tpl = document.getElementById('waTemplateSelect').value;
+      const occasion = formatHumanLabel(lead.occasion);
+      const venue = formatHumanLabel(lead.venue) || 'your venue';
+      const setup = formatHumanLabel(lead.band_setup);
+      const quoteAmt = Number(lead.quoted_price) > 0 ? formatINR(lead.quoted_price) : '₹90,000 (6-Piece Core Show Band)';
+
+      // Build optional itemized breakdown lines if PA Sound, Add-ons, or Discount exist
+      const breakdownLines = [];
+      if (Number(lead.base_price) > 0) {
+        breakdownLines.push(`• Base Band Fee (${setup}): *${formatINR(lead.base_price)}*`);
+      } else {
+        breakdownLines.push(`• Recommended Lineup: *${setup}*`);
+      }
+      if (lead.include_pa && Number(lead.pa_sound_price) > 0) {
+        breakdownLines.push(`• PA Sound System (${lead.pa_sound_note || 'Stage Audio'}): *${formatINR(lead.pa_sound_price)}*`);
+      }
+      if (Array.isArray(lead.add_ons) && lead.add_ons.length > 0) {
+        lead.add_ons.forEach(a => {
+          breakdownLines.push(`• Extra Musician (${a.name} x${a.qty || 1}): *${formatINR((a.qty || 1) * (a.price || 0))}*`);
+        });
+      }
+      if (Number(lead.discount_amount) > 0) {
+        breakdownLines.push(`• Special Offer${lead.discount_note ? ` (${lead.discount_note})` : ''}: *-${formatINR(lead.discount_amount)}*`);
+      }
+      breakdownLines.push(`• *Final Net Performance Fee: ${quoteAmt}*`);
+
+      const templates = {
+        intro: `Sat Sri Akal / Namaste ${lead.full_name}! 🙏\n\nThank you for connecting with *Irajveer Live* (${BUSINESS_WHATSAPP_DISPLAY}) regarding your upcoming *${occasion}* in *${venue}*.\n\nWe saw your preference (${setup}) and would love to curate an unforgettable Sufi, Punjabi, Bollywood & Folk Fusion experience for your celebration.\n\nWhen would be a good time for a quick call?\n— Team Irajveer Live`,
+        quote: `Hello ${lead.full_name},\n\nSharing the official performance proposal from *Irajveer Live* for your *${occasion}* (${venue}):\n\n${breakdownLines.join('\n')}\n• Payment Terms: *50% advance at booking, 50% after soundcheck*\n\nLet us know if you would like us to share the formal PDF quotation!\n— Irajveer Live Management (${BUSINESS_WHATSAPP_DISPLAY})`,
+        booking: `Greetings ${lead.full_name}! ✨\n\nWe are excited to lock your date for *Irajveer Live* (*${occasion}* at *${venue}*).\n\nAs per our standard booking terms:\n1. 50% advance payment confirms & blocks your event date.\n2. Remaining 50% balance is payable *50% after soundcheck* prior to showtime.\n3. Please ensure 60–90 mins uninterrupted soundcheck.\n\nWarm regards,\nTeam Irajveer Live (${BUSINESS_WHATSAPP_DISPLAY})`,
+        followup: `Hi ${lead.full_name}, hope you're doing great! Just following up from *Irajveer Live* (${BUSINESS_WHATSAPP_DISPLAY}) regarding your *${occasion}* inquiry. Dates for this season are filling fast—let us know if we can block your date or customize a lineup for you!`
+      };
+
+      document.getElementById('waMessageText').value = templates[tpl] || templates.intro;
+    }
+
+    function copyWhatsappMessage() {
+      const text = document.getElementById('waMessageText').value;
+      navigator.clipboard?.writeText(text);
+      showToast('WhatsApp message copied to clipboard.', 'success');
+    }
+
+    function launchWhatsappUrl() {
+      const lead = appState.leads.find(l => l.id === activeWhatsappLeadId);
+      if (!lead) return;
+      const digits = String(lead.phone_number || '').replace(/[^0-9]/g, '');
+      const targetDigits = digits.length >= 10 ? (digits.length === 10 ? '91' + digits : digits) : BUSINESS_WHATSAPP_DIGITS;
+      const msg = encodeURIComponent(document.getElementById('waMessageText').value);
+      window.open(`https://wa.me/${targetDigits}?text=${msg}`, '_blank', 'noopener');
+      closeWhatsappModal();
+    }
+
+    // =========================================================================
+    // 11. SINGLE-CLICK PDF QUOTATION GENERATOR (Req 6 & 7 - '50% after soundcheck')
+    // =========================================================================
+    function openQuoteModal(leadId) {
+      const lead = appState.leads.find(l => l.id === leadId);
+      if (!lead) return;
+      activeQuoteLeadId = leadId;
+
+      const setupSel = document.getElementById('quoteSetupSelector');
+      setupSel.innerHTML = appState.setups.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+
+      // Match lead's setup if possible, else default to 6-Piece Core Show Band
+      const matchedSetup = appState.setups.find(s => s.name.toLowerCase() === String(lead.band_setup).toLowerCase()) || appState.setups[1];
+      setupSel.value = matchedSetup.id;
+
+      const tierSel = document.getElementById('quoteTierSelector');
+      tierSel.value = Number(lead.quoted_price) > 0 ? 'custom' : 'standard';
+
+      renderQuotationDocument();
+      document.getElementById('quoteModal').classList.remove('hidden');
+    }
+
+    function closeQuoteModal() {
+      document.getElementById('quoteModal').classList.add('hidden');
+      activeQuoteLeadId = null;
+    }
+
+    // Allow the quotation preview to be dismissed with the Escape key.
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        const quoteModal = document.getElementById('quoteModal');
+        if (quoteModal && !quoteModal.classList.contains('hidden')) closeQuoteModal();
+      }
+    });
+
+    function updateQuotePreviewSetup() {
+      renderQuotationDocument();
+    }
+
+    function updateQuotePreviewTier() {
+      renderQuotationDocument();
+    }
+
+    function renderQuotationDocument() {
+      const lead = appState.leads.find(l => l.id === activeQuoteLeadId);
+      if (!lead) return;
+      const setupId = document.getElementById('quoteSetupSelector').value;
+      const tier = document.getElementById('quoteTierSelector').value;
+      const setup = appState.setups.find(s => s.id === setupId) || appState.setups[1];
+
+      const shortId = String(lead.id).replace(/^l:|^s:/, '').slice(-5);
+      document.getElementById('qDocNumber').textContent = `QUOTE #IL-${shortId}`;
+      document.getElementById('qDocDate').textContent = `Date: ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`;
+      document.getElementById('qClientName').textContent = lead.full_name;
+      document.getElementById('qClientContact').textContent = `${lead.phone_number || ''} ${lead.email ? '• ' + lead.email : ''}`;
+      document.getElementById('qEventOccasion').textContent = formatHumanLabel(lead.occasion);
+      document.getElementById('qEventVenueSchedule').textContent = `${formatHumanLabel(lead.venue) || 'Venue TBD'} • ${formatHumanLabel(lead.schedule)}`;
+
+      // Determine Base Fee vs Custom Lead Itemized Quote
+      const useLeadCustomBreakdown = (tier === 'custom') && (Number(lead.base_price) > 0 || Number(lead.quoted_price) > 0);
+      let baseFee = setup.standardPrice;
+      if (tier === 'floor') baseFee = setup.floorPrice;
+      else if (tier === 'peak') baseFee = setup.peakPrice;
+      else if (tier === 'custom') {
+        baseFee = Number(lead.base_price) > 0 ? Number(lead.base_price) : (Number(lead.quoted_price) || setup.standardPrice);
+      }
+
+      const tbody = document.getElementById('qItemizedRowsBody');
+      const rowsHtml = [];
+
+      // Row 1: Core Band Setup Lineup
+      rowsHtml.push(`
+        <tr>
+          <td class="py-3.5 px-3 align-top">
+            <div class="font-bold text-sm text-slate-900">${setup.name} (${setup.membersCount} Members)</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Live Sufi • Punjabi • Bollywood • Folk Fusion Performance</div>
+          </td>
+          <td class="py-3.5 px-3 align-top text-slate-700 leading-relaxed">
+            ${setup.lineupDisplay.join(', ')}
+          </td>
+          <td class="py-3.5 px-3 align-top text-right font-mono font-bold text-sm text-slate-900">
+            ${formatINR(baseFee)}
+          </td>
+        </tr>
+      `);
+
+      let paCharge = 0;
+      let addonsCharge = 0;
+      let discountCharge = 0;
+
+      if (useLeadCustomBreakdown) {
+        // Optional PA Sound System Row
+        if (lead.include_pa && Number(lead.pa_sound_price) > 0) {
+          paCharge = Number(lead.pa_sound_price);
+          rowsHtml.push(`
+            <tr>
+              <td class="py-3 px-3 align-top">
+                <div class="font-bold text-xs text-slate-900">PA Sound System & Stage Audio Production</div>
+              </td>
+              <td class="py-3 px-3 align-top text-slate-600 text-[11px]">
+                ${lead.pa_sound_note || 'Complete PA System, Stage Monitors & FOH Sound Engineer'}
+              </td>
+              <td class="py-3 px-3 align-top text-right font-mono font-semibold text-xs text-slate-900">
+                ${formatINR(paCharge)}
+              </td>
+            </tr>
+          `);
+        } else {
+          rowsHtml.push(`
+            <tr class="bg-slate-50/70">
+              <td class="py-2.5 px-3 align-top">
+                <div class="font-semibold text-xs text-slate-700">PA Sound & Stage Setup</div>
+              </td>
+              <td class="py-2.5 px-3 align-top text-slate-500 text-[11px]">
+                To be provided by Organizer / Host as per Irajveer Live Technical Rider
+              </td>
+              <td class="py-2.5 px-3 align-top text-right font-mono text-[11px] text-slate-500">
+                Client Scope
+              </td>
+            </tr>
+          `);
+        }
+
+        // Additional Musicians / Extras Rows
+        if (Array.isArray(lead.add_ons) && lead.add_ons.length > 0) {
+          lead.add_ons.forEach(item => {
+            const qty = Math.max(1, Number(item.qty) || 1);
+            const unit = Math.max(0, Number(item.price) || 0);
+            const lineTotal = qty * unit;
+            addonsCharge += lineTotal;
+            rowsHtml.push(`
+              <tr>
+                <td class="py-3 px-3 align-top">
+                  <div class="font-bold text-xs text-slate-900">Additional Musician / Lineup Enhancement</div>
+                </td>
+                <td class="py-3 px-3 align-top text-slate-700 text-[11px]">
+                  ${item.name} (Qty: ${qty} × ${formatINR(unit)})
+                </td>
+                <td class="py-3 px-3 align-top text-right font-mono font-semibold text-xs text-slate-900">
+                  ${formatINR(lineTotal)}
+                </td>
+              </tr>
+            `);
+          });
+        }
+
+        if (Number(lead.discount_amount) > 0) {
+          discountCharge = Number(lead.discount_amount);
+        }
+      }
+
+      tbody.innerHTML = rowsHtml.join('');
+
+      const grossSubtotal = baseFee + paCharge + addonsCharge;
+      const finalNet = useLeadCustomBreakdown && Number(lead.quoted_price) > 0
+        ? Number(lead.quoted_price)
+        : Math.max(0, grossSubtotal - discountCharge);
+
+      const tfoot = document.getElementById('qTotalsFoot');
+      let footHtml = '';
+      if (discountCharge > 0 || paCharge > 0 || addonsCharge > 0) {
+        footHtml += `
+          <tr class="border-t border-slate-200">
+            <td colspan="2" class="py-2 px-3 text-right font-semibold text-xs text-slate-600">Gross Subtotal</td>
+            <td class="py-2 px-3 text-right font-mono font-semibold text-xs text-slate-800">${formatINR(grossSubtotal)}</td>
+          </tr>
+        `;
+      }
+      if (discountCharge > 0) {
+        footHtml += `
+          <tr class="bg-emerald-50/80 text-emerald-800">
+            <td colspan="2" class="py-2 px-3 text-right font-bold text-xs">
+              Special Offer / Discount${lead.discount_note ? ` (${lead.discount_note})` : ''}
+            </td>
+            <td class="py-2 px-3 text-right font-mono font-bold text-xs">- ${formatINR(discountCharge)}</td>
+          </tr>
+        `;
+      }
+      footHtml += `
+        <tr class="border-t-2 border-slate-300 bg-amber-50/60">
+          <td colspan="2" class="py-3 px-3 text-right font-extrabold text-sm text-slate-900 uppercase tracking-wide">Final Net Quotation Total</td>
+          <td id="qTotalAmount" class="py-3 px-3 text-right font-mono font-extrabold text-base text-slate-900">${formatINR(finalNet)}</td>
+        </tr>
+      `;
+      tfoot.innerHTML = footHtml;
+    }
+
+    function printQuotationPDF() {
+      const lead = appState.leads.find(l => l.id === activeQuoteLeadId);
+      if (lead && lead.lead_status === 'CREATED') {
+        lead.lead_status = 'QUOTE_SENT';
+        syncLeadUpdateToLedger(lead);
+        renderLeads();
+      }
+      window.print();
+    }
+
+    // =========================================================================
+    // 12. REPORTS & ANALYTICS CHARTS (Req 9)
+    // =========================================================================
+    function renderReportsCharts() {
+      const leads = appState.showSampleLeads ? appState.leads : appState.leads.filter(l => !l.isSample);
+      const bookedCount = leads.filter(l => l.lead_status === 'BOOKED').length;
+      const convRate = leads.length > 0 ? Math.round((bookedCount / leads.length) * 100) : 0;
+      const quotedLeads = leads.filter(l => Number(l.quoted_price) > 0);
+      const avgDeal = quotedLeads.length > 0
+        ? Math.round(quotedLeads.reduce((s, l) => s + Number(l.quoted_price), 0) / quotedLeads.length)
+        : 0;
+
+      document.getElementById('report-conv-rate').textContent = `${convRate}%`;
+      document.getElementById('report-avg-deal').textContent = formatINR(avgDeal);
+
+      Object.values(chartInstances).forEach(ch => ch.destroy());
+      chartInstances = {};
+
+      const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#CBD5E1', font: { family: 'Plus Jakarta Sans', size: 11 } } }
+        }
+      };
+
+      // 1. Pipeline Funnel
+      const statusLabels = appState.dropdowns.status.map(formatHumanLabel);
+      const statusData = appState.dropdowns.status.map(s => leads.filter(l => l.lead_status === s).length);
+      chartInstances.pipeline = new Chart(document.getElementById('chartPipeline'), {
+        type: 'bar',
+        data: {
+          labels: statusLabels,
+          datasets: [{
+            label: 'Leads',
+            data: statusData,
+            backgroundColor: ['#38BDF8', '#818CF8', '#FBBF24', '#C084FC', '#34D399', '#FB7185'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          ...commonOptions,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: '#94A3B8', stepSize: 1 }, grid: { color: '#1E293B' } }
+          }
+        }
+      });
+
+      // 2. Band Setup Popularity
+      const setupMap = {};
+      leads.forEach(l => {
+        const lbl = formatHumanLabel(l.band_setup);
+        setupMap[lbl] = (setupMap[lbl] || 0) + 1;
+      });
+      chartInstances.setups = new Chart(document.getElementById('chartSetups'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(setupMap),
+          datasets: [{
+            data: Object.values(setupMap),
+            backgroundColor: ['#D4AF37', '#F59E0B', '#10B981', '#6366F1', '#EC4899'],
+            borderColor: '#141923',
+            borderWidth: 2
+          }]
+        },
+        options: commonOptions
+      });
+
+      // 3. Budget Breakdown
+      const budgetMap = {};
+      leads.forEach(l => {
+        const lbl = formatHumanLabel(l.budget);
+        budgetMap[lbl] = (budgetMap[lbl] || 0) + 1;
+      });
+      chartInstances.budgets = new Chart(document.getElementById('chartBudgets'), {
+        type: 'bar',
+        data: {
+          labels: Object.keys(budgetMap),
+          datasets: [{
+            label: 'Inquiries',
+            data: Object.values(budgetMap),
+            backgroundColor: '#D4AF37',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          ...commonOptions,
+          indexAxis: 'y',
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94A3B8', stepSize: 1 }, grid: { color: '#1E293B' } },
+            y: { ticks: { color: '#CBD5E1', font: { size: 10 } }, grid: { display: false } }
+          }
+        }
+      });
+
+      // 4. Occasion Breakdown
+      const occMap = {};
+      leads.forEach(l => {
+        const lbl = formatHumanLabel(l.occasion);
+        occMap[lbl] = (occMap[lbl] || 0) + 1;
+      });
+      chartInstances.occasions = new Chart(document.getElementById('chartOccasions'), {
+        type: 'polarArea',
+        data: {
+          labels: Object.keys(occMap),
+          datasets: [{
+            data: Object.values(occMap),
+            backgroundColor: ['rgba(212,175,55,0.65)', 'rgba(16,185,129,0.65)', 'rgba(99,102,241,0.65)', 'rgba(244,63,94,0.65)', 'rgba(14,165,233,0.65)'],
+            borderColor: '#141923'
+          }]
+        },
+        options: {
+          ...commonOptions,
+          scales: { r: { ticks: { display: false }, grid: { color: '#263045' } } }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 13. SETTINGS, UPDATES LEDGER TABLE & DROPDOWN OPTION MANAGER (Req 4, 5, 16)
+    // =========================================================================
+    function renderSettingsView() {
+      document.getElementById('primarySheetUrlInput').value = appState.primarySheetUrl;
+      document.getElementById('updatesSheetUrlInput').value = appState.updatesSheetUrl;
+      document.getElementById('appsScriptWebhookInput').value = appState.appsScriptWebhook || '';
+      document.getElementById('syncIntervalSelect').value = String(appState.syncIntervalSec);
+      document.getElementById('openUpdatesSheetLink').href = appState.updatesSheetUrl;
+
+      renderUpdatesLedgerTable();
+      renderDropdownManager();
+    }
+
+    function saveSyncSettings(notify = false) {
+      appState.primarySheetUrl = document.getElementById('primarySheetUrlInput').value.trim() || DEFAULT_PRIMARY_SHEET_URL;
+      appState.updatesSheetUrl = document.getElementById('updatesSheetUrlInput').value.trim() || DEFAULT_UPDATES_SHEET_URL;
+      const webhookVal = document.getElementById('appsScriptWebhookInput').value.trim();
+      appState.appsScriptWebhook = webhookVal;
+      appState.syncIntervalSec = Number(document.getElementById('syncIntervalSelect').value);
+      document.getElementById('openUpdatesSheetLink').href = appState.updatesSheetUrl;
+      saveState();
+      startAutoSyncTimers();
+      if (notify) {
+        showToast('Google Sheets sync configuration saved.', 'success');
+        triggerFullGoogleSync(false);
+      }
+    }
+
+    function renderUpdatesLedgerTable() {
+      const tbody = document.getElementById('updatesLedgerTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = appState.leads.map(l => `
+        <tr>
+          <td class="py-1.5 px-3 text-slate-400">${l.id}</td>
+          <td class="py-1.5 px-3 text-white font-semibold">${l.full_name}</td>
+          <td class="py-1.5 px-3 text-emerald-300">${l.lead_status}</td>
+          <td class="py-1.5 px-3 text-gold-300 font-bold">${l.quoted_price || ''}</td>
+          <td class="py-1.5 px-3 text-slate-300">${l.base_price || ''}</td>
+          <td class="py-1.5 px-3 text-sky-300">${l.include_pa ? (l.pa_sound_price || 0) : 0}</td>
+          <td class="py-1.5 px-3 text-emerald-400">${l.discount_amount || 0}</td>
+          <td class="py-1.5 px-3">${l.Priority}</td>
+          <td class="py-1.5 px-3 text-slate-300">${l.band_setup}</td>
+          <td class="py-1.5 px-3 text-slate-400 max-w-[180px] truncate">${l.comments || ''}</td>
+          <td class="py-1.5 px-3 text-slate-500">${l.updated_at || ''}</td>
+        </tr>
+      `).join('');
+    }
+
+    function copyUpdatesLedgerTSV() {
+      const headers = ['id', 'full_name', 'lead_status', 'quoted_price', 'base_price', 'add_ons_summary', 'pa_sound_price', 'discount_amount', 'discount_note', 'comments', 'Priority', 'band_setup', 'updated_at'];
+      const lines = [headers.join('\t')];
+      appState.leads.forEach(l => {
+        lines.push([
+          l.id,
+          l.full_name,
+          l.lead_status,
+          l.quoted_price || '',
+          l.base_price || '',
+          formatAddonsSummary(l.add_ons),
+          l.include_pa ? (l.pa_sound_price || 0) : 0,
+          l.discount_amount || 0,
+          (l.discount_note || '').replace(/\n/g, ' '),
+          (l.comments || '').replace(/\n/g, ' '),
+          l.Priority,
+          l.band_setup,
+          l.updated_at || new Date().toISOString()
+        ].join('\t'));
+      });
+      navigator.clipboard?.writeText(lines.join('\n'));
+      showToast('Copied all CRM update & billing rows (TSV) — ready to paste into your Updates Google Sheet!', 'success');
+    }
+
+
+
+    function openAppsScriptModal() {
+      document.getElementById('appsScriptModal').classList.remove('hidden');
+    }
+
+    function copyAppsScriptCode() {
+      const code = document.getElementById('appsScriptCodeBlock').textContent;
+      navigator.clipboard?.writeText(code);
+      showToast('Apps Script code copied to clipboard.', 'success');
+    }
+
+    function renderDropdownManager() {
+      const labels = {
+        occasion: 'Occasion Selector',
+        bandSetup: 'Band Setup Selector',
+        status: 'Lead Status Pipeline',
+        priority: 'Priority Selector',
+        budget: 'Budget Selector',
+        schedule: 'Event Schedule Selector'
+      };
+
+      const grid = document.getElementById('dropdownManagerGrid');
+      grid.innerHTML = Object.keys(labels).map(catKey => {
+        const items = appState.dropdowns[catKey] || [];
+        return `
+          <div class="bg-obsidian-900 border border-obsidian-700 rounded-xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-gold-400">${labels[catKey]}</h4>
+                <span class="text-[10px] font-mono text-slate-500">${items.length} options</span>
+              </div>
+              <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                ${items.map((opt, idx) => `
+                  <div class="flex items-center justify-between gap-2 bg-obsidian-800 px-2.5 py-1.5 rounded-lg border border-obsidian-700 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-medium text-slate-200 truncate">${formatHumanLabel(opt)}</div>
+                      ${opt !== formatHumanLabel(opt) ? `<div class="text-[10px] font-mono text-slate-500 truncate">${opt}</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="requestEditDropdownOption('${catKey}', ${idx})" class="px-1.5 py-0.5 rounded bg-obsidian-700 hover:bg-obsidian-600 text-[10px] text-gold-300">Edit</button>
+                      <button onclick="requestDeleteDropdownOption('${catKey}', ${idx})" class="px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-[10px] text-rose-300">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 pt-2 border-t border-obsidian-800">
+              <input type="text" id="new-opt-${catKey}" placeholder="New option..." class="flex-1 px-2.5 py-1.5 bg-obsidian-800 border border-obsidian-600 rounded-lg text-xs text-white focus:outline-none focus:border-gold-500" />
+              <button onclick="requestAddDropdownOption('${catKey}')" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-bold text-xs">Add</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function requestAddDropdownOption(catKey) {
+      const input = document.getElementById(`new-opt-${catKey}`);
+      const val = input.value.trim();
+      if (!val) return;
+      requirePassword(`Add option "${val}" to ${catKey}`, () => {
+        if (!appState.dropdowns[catKey].includes(val)) {
+          appState.dropdowns[catKey].push(val);
+          saveState();
+          renderDropdownManager();
+          renderLeads();
+          showToast(`Added "${val}" to dropdown.`, 'success');
+        }
+        input.value = '';
+      });
+    }
+
+    function requestEditDropdownOption(catKey, idx) {
+      const current = appState.dropdowns[catKey][idx];
+      requirePassword(`Edit dropdown option "${current}"`, () => {
+        // Replace item row with inline input editor
+        const grid = document.getElementById('dropdownManagerGrid');
+        const nextVal = window.prompt ? null : current; // Strictly never use window.prompt/alert/confirm!
+        renderInlineDropdownEditor(catKey, idx);
+      });
+    }
+
+    function renderInlineDropdownEditor(catKey, idx) {
+      const current = appState.dropdowns[catKey][idx];
+      const container = document.getElementById('dropdownManagerGrid');
+      const bannerId = 'inlineDropdownEditBar';
+      const existing = document.getElementById(bannerId);
+      if (existing) existing.remove();
+
+      const bar = document.createElement('div');
+      bar.id = bannerId;
+      bar.className = 'col-span-full bg-obsidian-900 border border-gold-500/60 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3';
+      bar.innerHTML = `
+        <div class="text-xs font-bold text-gold-300">Editing Option in <span class="uppercase">${catKey}</span>:</div>
+        <div class="flex items-center gap-2 flex-1 max-w-md">
+          <input type="text" id="inlineDropdownEditInput" value="${current}" class="flex-1 px-3 py-1.5 bg-obsidian-800 border border-obsidian-600 rounded-lg text-xs text-white" />
+          <button onclick="commitInlineDropdownEdit('${catKey}', ${idx})" class="px-3.5 py-1.5 rounded-lg bg-gold-500 text-obsidian-950 font-bold text-xs">Save</button>
+          <button onclick="document.getElementById('${bannerId}').remove()" class="px-2.5 py-1.5 rounded-lg bg-obsidian-700 text-slate-300 text-xs">Cancel</button>
+        </div>
+      `;
+      container.prepend(bar);
+      document.getElementById('inlineDropdownEditInput').focus();
+    }
+
+    function commitInlineDropdownEdit(catKey, idx) {
+      const newVal = document.getElementById('inlineDropdownEditInput')?.value.trim();
+      if (!newVal) return;
+      appState.dropdowns[catKey][idx] = newVal;
+      saveState();
+      renderDropdownManager();
+      renderLeads();
+      showToast(`Updated dropdown option to "${newVal}".`, 'success');
+    }
+
+    function requestDeleteDropdownOption(catKey, idx) {
+      const target = appState.dropdowns[catKey][idx];
+      if (appState.dropdowns[catKey].length <= 1) {
+        showToast('At least one option must remain in each dropdown.', 'error');
+        return;
+      }
+      requirePassword(`Delete dropdown option "${target}"`, () => {
+        appState.dropdowns[catKey].splice(idx, 1);
+        saveState();
+        renderDropdownManager();
+        renderLeads();
+        showToast(`Removed "${target}" from dropdown.`, 'info');
+      });
+    }
+
+    function resetAllDataToDefaults() {
+      requirePassword('Reset entire CRM to default leads & rate cards', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      });
+    }
+
+    // =========================================================================
+    // 14. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      document.getElementById('toggleSampleLeads').checked = appState.showSampleLeads;
+      setPipelineView(appState.pipelineView || 'kanban');
+      renderLeads();
+      renderUpdatesLedgerTable();
+      startAutoSyncTimers();
+      // Trigger initial non-blocking sync with Google Sheets
+      triggerFullGoogleSync(false);
+    });
+  </script>
+</body>
+</html>
